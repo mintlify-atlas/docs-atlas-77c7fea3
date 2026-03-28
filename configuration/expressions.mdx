@@ -1,0 +1,120 @@
+---
+title: "Expressions"
+description: "Create custom bot responses triggered by keywords or phrases in your server."
+---
+
+Expressions are custom keyword → response pairs. When someone sends a message that matches a trigger, WizBot automatically replies with the configured response. They work in servers and (for bot owners) globally across all servers.
+
+## Adding an expression
+
+```
+.exadd <trigger> <response>
+```
+
+**Example:**
+
+```
+.exadd hello world Hello there, %user%!
+```
+
+Now any message containing "hello world" will cause WizBot to reply with "Hello there, @Username!".
+
+<Note>
+  By default, expressions match if the trigger appears **anywhere** in the message. See [match modes](#match-modes) below to restrict this.
+</Note>
+
+## Managing expressions
+
+| Command | Description |
+|---|---|
+| `.expradd <trigger> <response>` | Add a new expression |
+| `.expraddserver <trigger> <response>` | Add a server-only expression (admin only) |
+| `.expredit <id> <new response>` | Edit an existing expression's response |
+| `.exprdel <id>` | Delete an expression by ID |
+| `.exprlist [page]` | List all expressions (paginated, 20 per page) |
+| `.exprshow <id>` | Show the full details of one expression |
+| `.exprad <id>` | Toggle auto-delete of the trigger message |
+| `.exprreact <id> <emoji>` | Add/remove an emoji reaction instead of a text response |
+| `.exprca <id>` | Toggle "contains anywhere" matching on/off |
+| `.exprdm <id>` | Toggle DM response for an expression |
+| `.exprat <id>` | Toggle allow-target for an expression |
+
+## Response placeholders
+
+Use these placeholders in your response text — WizBot replaces them with live values when triggered:
+
+| Placeholder | Replaced with |
+|---|---|
+| `%user%` | The @mention of the user who triggered the expression |
+| `%user.name%` | The username (no mention) |
+| `%user.id%` | The user's Discord ID |
+| `%guild%` | The server name |
+| `%guild.id%` | The server ID |
+| `%channel%` | The channel mention |
+| `%channel.name%` | The channel name |
+| `%everyone%` | `@everyone` (use with caution) |
+| `%mention%` | The bot's own @mention |
+| `%rng%` | A random number |
+| `%rng<min>-<max>%` | A random number in a range, e.g. `%rng1-100%` |
+
+## Match modes
+
+By default, an expression fires if the trigger appears **anywhere** in a message. The expression list uses icons to show the active modes:
+
+| Icon | Meaning |
+|---|---|
+| 🗯 | Contains-anywhere matching is **on** |
+| ◾ | Contains-anywhere matching is **off** (exact or starts-with) |
+| ✉ | Response is sent via DM |
+| ❌ | Trigger message is auto-deleted |
+
+Toggle contains-anywhere matching for an expression:
+
+```
+.exprca <id>
+```
+
+## Auto-delete trigger
+
+To make WizBot silently delete the message that triggered the expression:
+
+```
+.exprad <id>
+```
+
+The ❌ icon appears in `.exprlist` when this is active.
+
+## Reaction expressions
+
+Instead of sending a text response, WizBot can react to the trigger message with an emoji:
+
+```
+.exprreact <id> 👋
+```
+
+Run the command again with the same emoji to remove that reaction.
+
+## DM response
+
+Toggle DM response for an expression — WizBot will send the response as a DM to the triggering user rather than in the channel:
+
+```
+.exprdm <id>
+```
+
+The ✉ icon appears in `.exprlist` when DM response is active.
+
+## Server-only vs global expressions
+
+- **Server expressions** are created with `.expradd` and only work in your server.
+- **Global expressions** are created by the bot owner in DMs (`.expradd` in a DM) and fire in every server.
+
+Server admins can disable global expressions for their server:
+
+```
+.exprtoggleglobal
+```
+
+<Warning>
+  Expressions run for every matching message. Keep triggers specific to avoid unintended responses. Very broad triggers (like single common words) will fire very frequently.
+</Warning>

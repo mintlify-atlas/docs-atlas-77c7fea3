@@ -1,0 +1,245 @@
+---
+title: "Searches"
+description: "Search commands for anime, manga, crypto, weather, movies, Wikipedia, Pokémon, osu!, streams, RSS feeds, and more."
+---
+
+WizBot's searches module provides quick access to information from a variety of sources without leaving Discord. Most commands work anywhere; some require an API key to be configured by the bot owner.
+
+<CardGroup cols={2}>
+  <Card title="Anime & manga" icon="tv">
+    Look up anime and manga details from AniList.
+  </Card>
+  <Card title="Crypto & stocks" icon="chart-line">
+    Get live cryptocurrency and stock prices.
+  </Card>
+  <Card title="Stream notifications" icon="radio">
+    Get alerts when streamers go live.
+  </Card>
+  <Card title="RSS feeds" icon="rss">
+    Subscribe channels to RSS and YouTube upload feeds.
+  </Card>
+  <Card title="Translation" icon="language">
+    Translate text between any languages.
+  </Card>
+  <Card title="osu!" icon="circle">
+    Look up osu! player profiles and stats.
+  </Card>
+</CardGroup>
+
+---
+
+## Anime and manga
+
+Look up anime and manga by title using AniList data.
+
+```
+.anime cowboy bebop
+.manga one piece
+```
+
+Results include synopsis, episode/chapter count, airing status, genres, and average score.
+
+---
+
+## Cryptocurrency and stocks
+
+```
+.crypto bitcoin                      # get Bitcoin price and market data
+.crypto eth                          # Ethereum data
+.stock AAPL                          # get Apple stock data with a price chart
+.stock tesla                         # search by company name
+```
+
+Crypto data includes price, market cap, 24h change, and volume. Stock data includes a generated candlestick chart when available.
+
+---
+
+## Weather and time
+
+```
+.weather London
+.weather New York, US
+.time Tokyo                          # current time in Tokyo
+```
+
+Weather shows temperature (°C and °F), humidity, wind speed, and sunrise/sunset times.
+
+---
+
+## Movies
+
+```
+.movie inception
+.movie the dark knight
+```
+
+Shows title, year, genre, IMDB rating, and a synopsis, with a link to the IMDB page.
+
+---
+
+## Wikipedia and definitions
+
+```
+.wiki quantum entanglement            # Wikipedia article link and summary
+.define serendipity                  # dictionary definition
+.urbandict on fleek                  # Urban Dictionary definition
+.wikia minecraft creeper             # search a specific wiki (fandom.com)
+```
+
+---
+
+## Pokémon
+
+```
+.poke pikachu                        # Pokémon info, stats, and types
+.poke 25                             # look up by Pokédex number
+```
+
+---
+
+## osu!
+
+Look up an osu! player's profile stats.
+
+```
+.osu cookiezi                        # osu! standard profile
+.osu cookiezi taiko                  # taiko mode stats
+.osu cookiezi mania                  # mania mode stats
+```
+
+<Note>
+An osu! API key must be set by the bot owner for this command to work.
+</Note>
+
+---
+
+## Translation
+
+Translate text between languages using language codes.
+
+```
+.translate en es Hello, how are you?
+.translate auto en Bonjour le monde
+```
+
+Use `auto` as the source language to detect it automatically.
+
+---
+
+## Stream notifications
+
+Get a notification in the current channel whenever a streamer goes live. Requires **Manage Messages** permission.
+
+```
+.streamadd https://twitch.tv/shroud
+.streamadd https://youtube.com/c/channelname
+.streamlist                          # list all followed streams
+.streamremove 1                      # unfollow stream #1
+.streamsclear                        # remove all followed streams
+```
+
+WizBot checks streams periodically and posts a notification embed when they go live.
+
+---
+
+## RSS and YouTube feeds
+
+Subscribe to any RSS feed or YouTube channel. Posts new items to the current channel as they appear. Requires **Manage Messages** permission.
+
+```
+.feed https://example.com/feed.xml
+.feed https://example.com/feed.xml #news-channel
+.ytuploadnotif https://youtube.com/channel/UCXXXXXXX
+.ytuploadnotif https://youtube.com/channel/UCXXXXXXX #yt-updates New video!
+.feedlist                            # list active feeds
+.feedremove 1                        # remove feed #1
+```
+
+---
+
+## Images and fun
+
+```
+.randomcat                           # random cat image
+.randomdog                           # random dog image
+.randombird                          # random bird image
+.randomfood                          # random food image
+.nya                                 # random image from nekos.life
+.nya smug                            # specific category
+.gwaifu                              # AI-generated waifu image
+.color #FF5733                       # preview a hex color
+.avatar                              # your avatar URL
+.avatar @user                        # another user's avatar URL
+.banner @user                        # a user's profile banner
+```
+
+---
+
+## Jokes
+
+```
+.yomama                              # yo mama joke
+.randjoke                            # random setup/punchline joke
+.chucknorris                         # Chuck Norris fact
+.wowjoke                             # World of Warcraft joke
+.magicitem                           # random fantasy magic item description
+```
+
+---
+
+## XKCD comics
+
+```
+.xkcd                                # random XKCD comic
+.xkcd 327                            # specific comic by number
+.xkcd latest                         # the most recent comic
+```
+
+---
+
+## Card games
+
+```
+.magicthegathering lightning bolt    # look up an MTG card
+.hearthstone fireball                # look up a Hearthstone card
+```
+
+<Note>
+Hearthstone lookups require a RapidAPI key configured by the bot owner.
+</Note>
+
+---
+
+## Other search utilities
+
+```
+.lmgtfy how do i restart a computer  # let me google that for you link
+.shorten https://very-long-url.com   # create a shortened URL
+.steam hollow knight                 # find a Steam store page
+.catfact                             # random cat fact
+```
+
+---
+
+## Quick reference
+
+| Command | Description |
+|---|---|
+| `.anime <title>` | Anime info from AniList |
+| `.manga <title>` | Manga info from AniList |
+| `.crypto <coin>` | Cryptocurrency price |
+| `.stock <symbol>` | Stock price and chart |
+| `.weather <city>` | Current weather |
+| `.time <city>` | Current time |
+| `.movie <title>` | IMDB movie info |
+| `.wiki <query>` | Wikipedia article |
+| `.define <word>` | Dictionary definition |
+| `.poke <name/number>` | Pokémon info |
+| `.osu <username>` | osu! player profile |
+| `.translate <from> <to> <text>` | Translate text |
+| `.streamadd <url>` | Follow a live stream |
+| `.streamlist` | List followed streams |
+| `.feed <url>` | Subscribe to RSS feed |
+| `.ytuploadnotif <url>` | Subscribe to YouTube channel |
+| `.xkcd` | Random XKCD comic |
+| `.randjoke` | Random joke |

@@ -1,0 +1,237 @@
+---
+title: "Snek lifecycle"
+description: "Override lifecycle hooks to initialize resources, transform message input, intercept commands, and clean up on unload."
+---
+
+Every `Snek` class exposes a set of virtual methods you can override to participate in WizBot's command handling pipeline. These fall into two categories: **initialization and cleanup** methods, and **execution pipeline** hooks prefixed with `Exec*`.
+
+## Execution order
+
+Each message received by the bot flows through the pipeline in this order:
+
+```
+ExecOnMessageAsync
+    ↓
+ExecInputTransformAsync
+    ↓
+ExecPreCommandAsync
+    ↓
+ExecPostCommandAsync  ──or──  ExecOnNoCommandAsync
+```
+
+If `ExecOnMessageAsync` returns `true`, the message is ignored and processing stops. `ExecPostCommandAsync` and `ExecOnNoCommandAsync` are mutually exclusive — only one runs per message.
+
+## Initialization and cleanup
+
+### `InitializeAsync()`
+
+Runs once when the medusa is loaded, before any command is executed. Use it to set up resources such as database connections, HTTP clients, or background tasks.
+
+```csharp
+public override async ValueTask InitializeAsync()
+{
+    // Set up resources before the first command runs
+    _httpClient = new HttpClient();
+    _httpClient.BaseAddress = new Uri("https://api.example.com/");
+    await LoadCacheAsync();
+}
+```
+
+### `DisposeAsync()`
+
+Runs when the medusa is unloaded. Use it to release resources and clear any references that could prevent the assembly from being garbage collected.
+
+```csharp
+public override async ValueTask DisposeAsync()
+{
+    _httpClient?.Dispose();
+    await _dbConnection.CloseAsync();
+}
+```
+
+<Warning>
+  After `DisposeAsync` completes, no references to your types should exist in the bot or its services. Lingering references prevent the assembly from unloading. See [unloadability](#unloadability) below for details.
+</Warning>
+
+## Pipeline hooks
+
+### `ExecOnMessageAsync(IGuild? guild, IUserMessage msg)`
+
+Called immediately after every message is received, before any other processing. Return `true` to silently drop the message and stop the pipeline.
+
+```csharp
+public override ValueTask<bool> ExecOnMessageAsync(IGuild? guild, IUserMessage msg)
+{
+    // Ignore messages from bots
+    if (msg.Author.IsBot)
+        return ValueTask.FromResult(true);
+
+    return default;
+}
+```
+
+### `ExecInputTransformAsync(IGuild? guild, IMessageChannel channel, IUser user, string input)`
+
+Runs after `ExecOnMessageAsync`. Return a modified string to rewrite the message content before WizBot searches for a matching command. Return `null` to leave the input unchanged.
+
+```csharp
+public override ValueTask<string?> ExecInputTransformAsync(
+    IGuild? guild,
+    IMessageChannel channel,
+    IUser user,
+    string input)
+{
+    // Rewrite shorthand trigger to a full command
+    if (input.Equals("!uwu", StringComparison.OrdinalIgnoreCase))
+        return ValueTask.FromResult<string?>(".uwuify");
+
+    return default;
+}
+```
+
+### `ExecPreCommandAsync(AnyContext context, string moduleName, string commandName)`
+
+Runs after a command is matched but before it executes. Return `true` to cancel execution. The command can originate from any snek or built-in module, not just your own.
+
+```csharp
+public override async ValueTask<bool> ExecPreCommandAsync(
+    AnyContext context,
+    string moduleName,
+    string commandName)
+{
+    // Block a specific command for a specific user
+    if (commandName == "ban" && context.User.Id == _blockedUserId)
+    {
+        await context.Channel.SendMessageAsync("You are not allowed to use that command.");
+        return true; // cancel execution
+    }
+
+    return false;
+}
+```
+
+### `ExecPostCommandAsync(AnyContext ctx, string moduleName, string commandName)`
+
+Runs after a command executes successfully. Use it for logging, metrics, or follow-up actions.
+
+```csharp
+public override ValueTask ExecPostCommandAsync(
+    AnyContext ctx,
+    string moduleName,
+    string commandName)
+{
+    _logger.LogInformation(
+        "Command {Command} executed by {User} in {Module}",
+        commandName, ctx.User.Username, moduleName);
+
+    return default;
+}
+```
+
+### `ExecOnNoCommandAsync(IGuild? guild, IUserMessage msg)`
+
+Runs when no command matches the message — the counterpart to `ExecPostCommandAsync`. Use it to implement features that respond to arbitrary freeform input, such as a chat game or a keyword responder.
+
+```csharp
+public override async ValueTask ExecOnNoCommandAsync(IGuild? guild, IUserMessage msg)
+{
+    if (msg.Content.Contains("hello", StringComparison.OrdinalIgnoreCase))
+        await msg.Channel.SendMessageAsync("Hi there!");
+}
+```
+
+## Complete example
+
+The following shows a snek that implements all lifecycle hooks:
+
+```csharp
+using Discord;
+using WizBot.Medusa;
+
+public class LoggingSnek : Snek
+{
+    private int _commandsRun;
+
+    public override ValueTask InitializeAsync()
+    {
+        _commandsRun = 0;
+        Console.WriteLine("LoggingSnek loaded.");
+        return default;
+    }
+
+    public override ValueTask DisposeAsync()
+    {
+        Console.WriteLine($"LoggingSnek unloaded. Commands run: {_commandsRun}");
+        return default;
+    }
+
+    public override ValueTask<bool> ExecOnMessageAsync(IGuild? guild, IUserMessage msg)
+    {
+        if (msg.Author.IsBot)
+            return ValueTask.FromResult(true);
+        return default;
+    }
+
+    public override ValueTask<string?> ExecInputTransformAsync(
+        IGuild? guild,
+        IMessageChannel channel,
+        IUser user,
+        string input)
+        => default; // no transformation
+
+    public override ValueTask<bool> ExecPreCommandAsync(
+        AnyContext context,
+        string moduleName,
+        string commandName)
+        => default; // never block
+
+    public override ValueTask ExecPostCommandAsync(
+        AnyContext ctx,
+        string moduleName,
+        string commandName)
+    {
+        _commandsRun++;
+        return default;
+    }
+
+    public override async ValueTask ExecOnNoCommandAsync(IGuild? guild, IUserMessage msg)
+    {
+        // Silently ignore unmatched messages
+        await ValueTask.CompletedTask;
+    }
+
+    [cmd]
+    public async Task StatsAsync(AnyContext ctx)
+        => await ctx.Channel.SendMessageAsync($"Commands run since load: {_commandsRun}");
+}
+```
+
+## Unloadability
+
+For a medusa to unload cleanly, the .NET runtime must be able to garbage-collect its assembly. This requires that no live references to your types exist after `DisposeAsync` completes.
+
+<AccordionGroup>
+  <Accordion title="Clear all external references in DisposeAsync">
+    If your snek registers callbacks, event handlers, or caches in any external object or service, you must remove those registrations in `DisposeAsync`. Any lingering reference — even a captured lambda — will keep the assembly in memory.
+
+    ```csharp
+    public override ValueTask DisposeAsync()
+    {
+        SomeExternalService.OnEvent -= MyHandler;
+        _cache.Clear();
+        return default;
+    }
+    ```
+  </Accordion>
+  <Accordion title="Keep commands fast and non-blocking">
+    A command method executing on a thread still holds a reference to a type from your assembly. Long-running tasks delay unloadability. If you need background work, start it during `InitializeAsync` and cancel it in `DisposeAsync` rather than running it inside a command handler.
+  </Accordion>
+  <Accordion title="Recovering from a stuck medusa">
+    If a medusa cannot be unloaded with `.meunload`, you have two options:
+
+    1. Run `.meunload example_medusa` and then restart the bot. The medusa will not be reloaded on startup.
+    2. Remove the medusa's entry from the `loaded:` list in `data/medusae/medusa.yml` and restart the bot.
+
+    To diagnose what is holding the assembly in memory, follow [Microsoft's assembly unloadability debugging guide](https://docs.microsoft.com/en-us/dotnet/standard/assembly/unloadability).
+  </Accordion>
+</AccordionGroup>

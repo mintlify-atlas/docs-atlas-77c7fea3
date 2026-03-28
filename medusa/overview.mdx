@@ -1,0 +1,87 @@
+---
+title: "Medusa plugin system"
+description: "Extend WizBot with custom commands, services, and argument parsers — loaded and unloaded at runtime without restarting the bot."
+---
+
+The Medusa system is WizBot's dynamic plugin architecture, introduced in **WizBot 4.1.0**. It lets you write custom modules in C#, compile them to a `.dll`, and load them into a running bot — no restart required.
+
+## Key benefits
+
+- Add custom commands and functionality without modifying WizBot's source code
+- Load, unload, and update plugins while the bot is running
+- Organize code into independent, reusable modules
+- Use WizBot's dependency injection, localization, and command infrastructure
+
+## Core concepts
+
+<CardGroup cols={2}>
+  <Card title="Medusa" icon="box">
+    The project itself, compiled to a single `.dll`. A medusa can contain multiple Sneks, Services, and ParamParsers.
+  </Card>
+  <Card title="Snek" icon="puzzle-piece">
+    A class that is registered as a module in WizBot on load. Acts as a lifecycle handler and a singleton service. Supports initialization and cleanup.
+  </Card>
+  <Card title="SubSnek" icon="layers">
+    A snek nested inside another snek. Only one level of nesting is supported — a SubSnek cannot contain further sneks.
+  </Card>
+  <Card title="Snek command" icon="terminal">
+    A command method inside a Snek, equivalent to a normal Discord.NET module command. Supports default values, leftover parameters, and dependency injection via `[inject]`.
+  </Card>
+  <Card title="ParamParser" icon="code">
+    A custom argument parser that converts raw command input into your own types. Inherit from `ParamParser<T>` and implement `TryParseAsync`.
+  </Card>
+  <Card title="Service" icon="server">
+    An injectable class marked with `[svc]`. Supports `Singleton` and `Transient` lifetimes. Used to share logic across sneks within the same medusa.
+  </Card>
+</CardGroup>
+
+## Management commands
+
+Use these Discord commands to manage medusae at runtime:
+
+| Command | Description |
+|---------|-------------|
+| `.meload <name>` | Loads the specified medusa |
+| `.meunload <name>` | Unloads the specified medusa |
+| `.meinfo <name>` | Shows information about a loaded medusa |
+| `.melist` | Lists all available medusae |
+
+Run `.h <command>` for detailed help on any of these commands.
+
+## Installation
+
+Place your compiled medusa folder inside WizBot's `data/medusae/` directory. The folder name is used as the medusa name for load and unload commands.
+
+```
+data/
+└── medusae/
+    ├── medusa.yml
+    └── example_medusa/
+        ├── example_medusa.dll
+        ├── res.yml
+        └── cmds.yml
+```
+
+### Config file
+
+WizBot tracks which medusae to load at startup in `data/medusae/medusa.yml`. If a medusa is causing problems and cannot be unloaded via command, remove its entry from the `loaded:` list in this file and restart the bot.
+
+<Warning>
+  **Third-party medusae are extremely dangerous.** A medusa runs as native .NET code with full access to the host machine — including your bot token, file system, and network. Only load medusae written by authors you fully trust. It is strongly recommended to run medusae only on a dedicated VPS or server used exclusively for the bot, to limit the blast radius of any malicious code.
+</Warning>
+
+## Writing a medusa
+
+Medusae are written in C#. You will need at least intermediate familiarity with the language. The base classes are available as the `wiz-medusa` NuGet package and open source at [github.com/Wizkiller96/WizBot](https://github.com/Wizkiller96/WizBot/tree/v6/src/Wiz.Medusa).
+
+<CardGroup cols={2}>
+  <Card title="Creating a medusa" icon="hammer" href="/medusa/creating-a-medusa">
+    Step-by-step guide to scaffold, build, and load your first medusa.
+  </Card>
+  <Card title="Snek lifecycle" icon="rotate" href="/medusa/snek-lifecycle">
+    Hook into message events, transform input, and intercept command execution.
+  </Card>
+  <Card title="Localization" icon="globe" href="/medusa/localization">
+    Store response and command strings in YAML files for easy translation.
+  </Card>
+</CardGroup>

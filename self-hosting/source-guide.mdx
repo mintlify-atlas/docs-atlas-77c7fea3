@@ -1,0 +1,128 @@
+---
+title: Build from source (Windows)
+description: Clone the WizBot repository and build it from source on Windows using the .NET 8 SDK.
+---
+
+Building from source gives you full control over the code and is useful if you want to make modifications. This guide targets Windows, but the build commands work on any platform with the .NET 8 SDK installed.
+
+## Prerequisites
+
+- Windows 10 or later (64-bit)
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Git](https://git-scm.com/downloads)
+- A text editor capable of editing YAML — [Visual Studio Code](https://code.visualstudio.com/Download) is recommended (Notepad is not adequate)
+- **For music**: [Visual C++ 2010 (x86)](https://www.microsoft.com/en-us/download/details.aspx?id=26999) and [Visual C++ 2017 (x64)](https://aka.ms/vs/15/release/vc_redist.x64.exe) (both required)
+
+<Tip>
+  Complete the [credentials guide](/self-hosting/credentials) to create a Discord bot application and get your bot token before continuing.
+</Tip>
+
+## Installation
+
+Open PowerShell (press the Windows key and type `powershell`, or right-click the Start menu and select **Windows PowerShell**).
+
+<Steps>
+  <Step title="Navigate to your install location">
+    ```powershell
+    cd ~/Desktop/
+    ```
+  </Step>
+
+  <Step title="Clone the repository">
+    ```powershell
+    git clone https://github.com/Wizkiller96/WizBot -b v6 --depth 1
+    ```
+  </Step>
+
+  <Step title="Enter the project directory">
+    ```powershell
+    cd wizbot/src/WizBot
+    ```
+  </Step>
+
+  <Step title="Build the project">
+    ```powershell
+    dotnet build -c Release
+    ```
+  </Step>
+
+  <Step title="Copy the credentials template">
+    ```powershell
+    cp data/creds_example.yml data/creds.yml
+    ```
+  </Step>
+
+  <Step title="Edit credentials">
+    Open `data/creds.yml` in your text editor and paste your bot token into the `token` field.
+
+    Follow the [credentials guide](/self-hosting/credentials) for step-by-step instructions on creating a Discord bot and retrieving your token.
+  </Step>
+
+  <Step title="Run the bot">
+    ```powershell
+    dotnet WizBot.dll
+    ```
+  </Step>
+</Steps>
+
+## Music prerequisites
+
+To use music commands you need **ffmpeg** and **yt-dlp** installed.
+
+- **ffmpeg**: download the latest build from [github.com/GyanD/codexffmpeg/releases/latest](https://github.com/GyanD/codexffmpeg/releases/latest)
+- **yt-dlp**: download `yt-dlp.exe` from [github.com/yt-dlp/yt-dlp/releases/latest](https://github.com/yt-dlp/yt-dlp/releases/latest), then move the file into your bot's output folder or to a directory already in your `PATH`
+
+You also need both Visual C++ redistributables listed under prerequisites above.
+
+## Updating WizBot
+
+<Warning>
+  Stop the bot before updating. Make sure your database, credentials, or any other bot files are not open in another application — open files can prevent the update steps from completing.
+</Warning>
+
+<Steps>
+  <Step title="Stop the bot">
+    Run `.die` in Discord or press `Ctrl+C` in the running process.
+  </Step>
+
+  <Step title="Navigate to your bot's folder">
+    ```powershell
+    cd ~/Desktop/wizbot
+    ```
+  </Step>
+
+  <Step title="Pull the latest changes">
+    ```powershell
+    git pull
+    ```
+
+    <Note>
+      If `git pull` fails due to local changes, run `git stash` to set aside your modifications before pulling, or resolve the merge conflicts manually.
+    </Note>
+  </Step>
+
+  <Step title="Back up the current output">
+    ```powershell
+    cp -r -fo output/ output-old
+    ```
+  </Step>
+
+  <Step title="Build the updated bot">
+    ```powershell
+    dotnet run -c Release src/WizBot/
+    ```
+  </Step>
+
+  <Step title="Restore your data">
+    ```powershell
+    cp -r -fo .\output-old\data\ .\output\
+    ```
+  </Step>
+
+  <Step title="Run the bot">
+    ```powershell
+    cd output
+    dotnet WizBot.dll
+    ```
+  </Step>
+</Steps>

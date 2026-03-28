@@ -1,0 +1,297 @@
+---
+title: CLI guide (bash installer)
+description: Install and run WizBot on Linux or macOS using the interactive bash installer script.
+---
+
+The bash installer is an interactive script that handles downloading, configuring, and running WizBot from the command line.
+
+## Supported operating systems
+
+**Linux**
+- Ubuntu: 20.04, 22.04, 24.04
+- Mint: 19, 20, 21
+- Debian: 10, 11, 12
+- RockyLinux: 8, 9
+- AlmaLinux: 8, 9
+- openSUSE Leap: 15.5, 15.6
+- openSUSE Tumbleweed
+- Fedora: 38, 39, 40, 41, 42
+- Arch & Artix
+
+**macOS**
+- macOS 13 (Ventura) or later
+
+## Prerequisites
+
+- **Linux**: curl
+- **macOS**: [Homebrew](https://brew.sh/) and curl
+
+## Installation
+
+<Steps>
+  <Step title="Install curl">
+    <Tabs>
+      <Tab title="Ubuntu / Debian / Mint">
+        ```bash
+        sudo apt install curl
+        ```
+      </Tab>
+      <Tab title="Rocky / Alma / Fedora">
+        ```bash
+        sudo dnf install curl
+        ```
+      </Tab>
+      <Tab title="openSUSE">
+        ```bash
+        sudo zypper install curl
+        ```
+      </Tab>
+      <Tab title="Arch / Artix">
+        ```bash
+        sudo pacman -S curl
+        ```
+      </Tab>
+      <Tab title="macOS">
+        ```bash
+        brew install curl
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Navigate to your install directory">
+    Open a terminal and move to the directory where you want WizBot installed. The home directory is a common choice:
+
+    ```bash
+    cd ~
+    ```
+  </Step>
+
+  <Step title="Download and run the installer">
+    ```bash
+    curl -L -o n-install.sh https://raw.githubusercontent.com/Wizkiller96/bash-installer/refs/heads/v6/w-install.sh && bash w-install.sh
+    ```
+  </Step>
+
+  <Step title="Install the bot">
+    When the installer menu appears, type `1` and press **Enter** to install WizBot.
+  </Step>
+
+  <Step title="Configure credentials">
+    Type `3` and press **Enter** to open `creds.yml` in nano.
+
+    Follow the [credentials guide](/self-hosting/credentials) to create a Discord bot and obtain your token, then paste it into the `token` field.
+
+    Save and close nano:
+    1. Press `Ctrl` + `X`
+    2. Press `Y`
+    3. Press `Enter`
+
+    <Tip>
+      You can also exit the installer (option `6`) and edit `wizbot/creds.yml` directly with any text editor.
+    </Tip>
+  </Step>
+
+  <Step title="Run the bot">
+    Run the installer script again and select option `3` to start WizBot:
+
+    ```bash
+    bash w-install.sh
+    ```
+  </Step>
+</Steps>
+
+## Running WizBot in the background
+
+For 24/7 uptime, run WizBot inside tmux or as a systemd service so it persists after you close your terminal.
+
+<Tabs>
+  <Tab title="Tmux (preferred)">
+    Using tmux is the simplest method and works on both Linux and macOS.
+
+    <Warning>
+      Before proceeding, make sure WizBot is not currently running. Run `.die` in your Discord server or press `Ctrl+C` in the active process.
+    </Warning>
+
+    <Steps>
+      <Step title="Create a new tmux session">
+        From the directory containing `w-install.sh` and `wizbot`:
+
+        ```bash
+        tmux new -s wizbot
+        ```
+
+        You can replace `wizbot` with any session name you prefer.
+      </Step>
+
+      <Step title="Start the bot">
+        Run the installer and select option `3`:
+
+        ```bash
+        bash w-install.sh
+        ```
+      </Step>
+
+      <Step title="Detach from the session">
+        Press `Ctrl` + `B`, then `D` to detach. WizBot continues running in the background.
+      </Step>
+    </Steps>
+
+    To reconnect to the session later:
+
+    ```bash
+    tmux a -t wizbot
+    ```
+  </Tab>
+
+  <Tab title="Systemd (Linux only)">
+    Systemd provides better logging and lets WizBot restart automatically on failure or reboot.
+
+    <Note>
+      Systemd is only available on Linux. macOS users should use the tmux method or the [desktop guide](/self-hosting/desktop-guide).
+    </Note>
+
+    <Steps>
+      <Step title="Create the systemd service file">
+        From the directory containing `w-install.sh` and `wizbot`, run:
+
+        ```bash
+        echo "[Unit]
+        Description=WizBot service
+        After=network.target
+        StartLimitIntervalSec=60
+        StartLimitBurst=2
+
+        [Service]
+        Type=simple
+        User=$USER
+        WorkingDirectory=$PWD
+        ExecStart=/bin/bash WizBotRun.bash
+        #ExecStart=./wizbot/WizBot
+        Restart=on-failure
+        RestartSec=5
+        StandardOutput=journal
+        StandardError=journal
+        SyslogIdentifier=WizBot
+
+        [Install]
+        WantedBy=multi-user.target" | sudo tee /etc/systemd/system/wizbot.service
+        ```
+      </Step>
+
+      <Step title="Reload systemd">
+        ```bash
+        sudo systemctl daemon-reload
+        ```
+      </Step>
+
+      <Step title="Create the run script">
+        ```bash
+        cat <<EOF > WizBotRun.bash
+        #!/bin/bash
+
+        export PATH="$HOME/.local/bin:$PATH"
+
+        is_python3_installed=\$(command -v python3 &>/dev/null && echo true || echo false)
+        is_yt_dlp_installed=\$(command -v yt-dlp &>/dev/null && echo true || echo false)
+
+        [[ \$is_python3_installed == true ]] \
+            && echo "[INFO] python3 path: \$(which python3)" \
+            && echo "[INFO] python3 version: \$(python3 --version)"
+        [[ \$is_yt_dlp_installed == true ]] \
+            && echo "[INFO] yt-dlp path: \$(which yt-dlp)"
+
+        echo "[INFO] Running WizBot in the background with auto restart"
+        if [[ \$is_yt_dlp_installed == true ]]; then
+            yt-dlp -U || echo "[ERROR] Failed to update 'yt-dlp'" >&2
+        fi
+
+        echo "[INFO] Starting WizBot..."
+
+        while true; do
+            if [[ -d $PWD/wizbot ]]; then
+                cd "$PWD/wizbot" || {
+                    echo "[ERROR] Failed to change working directory to '$PWD/wizbot'" >&2
+                    echo "[INFO] Exiting..."
+                    exit 1
+                }
+            else
+                echo "[WARN] '$PWD/wizbot' doesn't exist" >&2
+                echo "[INFO] Exiting..."
+                exit 1
+            fi
+
+            ./WizBot || {
+                echo "[ERROR] An error occurred when trying to start WizBot" >&2
+                echo "[INFO] Exiting..."
+                exit 1
+            }
+
+            echo "[INFO] Waiting 5 seconds..."
+            sleep 5
+            if [[ \$is_yt_dlp_installed == true ]]; then
+                yt-dlp -U || echo "[ERROR] Failed to update 'yt-dlp'" >&2
+            fi
+            echo "[INFO] Restarting WizBot..."
+        done
+
+        echo "[INFO] Stopping WizBot..."
+        EOF
+        ```
+      </Step>
+
+      <Step title="Start WizBot">
+        Choose one of the following modes:
+
+        **Auto-restart mode** — WizBot restarts automatically when it stops (e.g. after `.die`):
+
+        ```bash
+        sudo systemctl start wizbot
+        ```
+
+        **Auto-restart on reboot** — WizBot also starts automatically after a system reboot:
+
+        ```bash
+        sudo systemctl enable wizbot
+        sudo systemctl start wizbot
+        ```
+
+        **Standard mode** — WizBot stops completely when you run `.die` without restarting:
+
+        1. Stop the service: `sudo systemctl stop wizbot`
+        2. Edit the service file: `sudo nano /etc/systemd/system/wizbot.service`
+        3. Comment out `ExecStart=/bin/bash WizBotRun.bash` and uncomment `#ExecStart=./wizbot/WizBot`
+        4. Save and exit.
+        5. Reload systemd: `sudo systemctl daemon-reload`
+        6. Disable auto-start: `sudo systemctl disable wizbot`
+        7. Start manually: `sudo systemctl start wizbot`
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Updating WizBot
+
+<Steps>
+  <Step title="Stop the bot">
+    Run `.die` in Discord or stop the service:
+
+    ```bash
+    sudo systemctl stop wizbot
+    ```
+  </Step>
+
+  <Step title="Navigate to your install directory">
+    ```bash
+    cd ~
+    ```
+  </Step>
+
+  <Step title="Re-run the installer and select a newer version">
+    ```bash
+    curl -L -o w-install.sh https://raw.githubusercontent.com/Wizkiller96/bash-installer/refs/heads/v6/w-install.sh && bash w-install.sh
+    ```
+
+    Select option `1` and choose a newer version when prompted.
+  </Step>
+</Steps>

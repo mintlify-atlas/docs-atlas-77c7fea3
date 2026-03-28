@@ -1,0 +1,241 @@
+---
+title: "Creating a medusa"
+description: "Scaffold, build, and load your first WizBot medusa plugin using the wiz-medusa dotnet template."
+---
+
+This guide walks you through creating a simple medusa from scratch. The complete example project is hosted at [gitlab.com/WizNet/example_medusa](https://gitlab.com/WizNet/example_medusa).
+
+## Prerequisites
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download) installed
+- WizBot 4.1.0 or later
+- Optional: [VS Code](https://code.visualstudio.com/download) for editing
+
+## Create and build your medusa
+
+<Steps>
+  <Step title="Open a terminal and navigate to your projects folder">
+    Choose a directory where you want to keep your medusa project files.
+  </Step>
+
+  <Step title="Create a project folder">
+    ```bash
+    mkdir example_medusa
+    cd example_medusa
+    ```
+  </Step>
+
+  <Step title="Install the wiz-medusa template">
+    ```bash
+    dotnet new install wiz-medusa
+    ```
+
+    This installs the official WizBot medusa project template from NuGet.
+  </Step>
+
+  <Step title="Scaffold the project">
+    ```bash
+    dotnet new wiz-medusa
+    ```
+
+    The template creates a `.csproj`, a starter snek class, and placeholder `res.yml` / `cmds.yml` localization files.
+  </Step>
+
+  <Step title="Build and publish">
+    ```bash
+    dotnet publish -o bin/medusae/example_medusa /p:DebugType=embedded
+    ```
+
+    The `-o` flag sets the output directory. `DebugType=embedded` bundles debug symbols into the `.dll` so you don't need a separate `.pdb` file. The folder name (`example_medusa`) becomes the medusa's load name.
+  </Step>
+
+  <Step title="Copy the output to WizBot">
+    Copy the `bin/medusae/example_medusa` folder into your WizBot installation's `data/medusae/` directory.
+
+    ```
+    data/
+    └── medusae/
+        └── example_medusa/
+            ├── example_medusa.dll
+            ├── res.yml
+            └── cmds.yml
+    ```
+  </Step>
+
+  <Step title="Load the medusa">
+    In any Discord channel the bot can see, run:
+
+    ```
+    .meload example_medusa
+    ```
+  </Step>
+
+  <Step title="Test your commands">
+    The template includes a simple `hello` command. Try both forms:
+
+    ```
+    .hello
+    .hello @someone
+    ```
+  </Step>
+
+  <Step title="Inspect medusa info">
+    ```
+    .meinfo example_medusa
+    ```
+
+    This shows the medusa's loaded sneks, commands, and metadata.
+  </Step>
+
+  <Step title="Unload when done">
+    ```
+    .meunload example_medusa
+    ```
+  </Step>
+</Steps>
+
+## Snek command contexts
+
+The first parameter of every snek command determines where it can be invoked. Choose the context type that matches your command's requirements.
+
+<CardGroup cols={3}>
+  <Card title="AnyContext" icon="globe">
+    The command can be run in both servers and DMs. Provides access to `Channel`, `Message`, `User`, `Bot`, and `Strings`.
+  </Card>
+  <Card title="GuildContext" icon="building">
+    The command can only be run in a server. Extends `AnyContext` with `Guild` and a typed `ITextChannel`.
+  </Card>
+  <Card title="DmContext" icon="envelope">
+    The command can only be run in a DM. Extends `AnyContext` with a typed `IDMChannel`.
+  </Card>
+</CardGroup>
+
+```csharp
+public class ExampleSnek : Snek
+{
+    // Runs in servers and DMs
+    [cmd]
+    public async Task HelloAsync(AnyContext ctx)
+        => await ctx.Channel.SendMessageAsync($"Hello, {ctx.User.Username}!");
+
+    // Runs only in servers
+    [cmd]
+    public async Task ServerOnlyAsync(GuildContext ctx)
+        => await ctx.Channel.SendMessageAsync($"Guild: {ctx.Guild.Name}");
+
+    // Runs only in DMs
+    [cmd]
+    public async Task DmOnlyAsync(DmContext ctx)
+        => await ctx.Channel.SendMessageAsync("This is a DM-only command.");
+}
+```
+
+## Dependency injection
+
+### Injecting into commands
+
+Use the `[inject]` attribute to inject services as command parameters. Injected parameters must appear after the context and before any user-provided input parameters.
+
+```csharp
+[cmd]
+public async Task GreetAsync(
+    AnyContext ctx,
+    [inject] HttpClient http,    // injected service
+    string name)                 // user input
+{
+    await ctx.Channel.SendMessageAsync($"Hello, {name}!");
+}
+```
+
+### Defining services
+
+Mark a class with `[svc]` to register it as an injectable service within your medusa. Both `Singleton` and `Transient` lifetimes are supported.
+
+```csharp
+[svc(Lifetime.Singleton)]
+public class GreetingService
+{
+    public string BuildGreeting(string name)
+        => $"Hello, {name}! Welcome to the server.";
+}
+```
+
+Inject it into your snek commands with `[inject]`:
+
+```csharp
+[cmd]
+public async Task GreetAsync(
+    GuildContext ctx,
+    [inject] GreetingService greetingSvc,
+    string name)
+{
+    var message = greetingSvc.BuildGreeting(name);
+    await ctx.Channel.SendMessageAsync(message);
+}
+```
+
+<Note>
+  Services are only injectable within the same medusa. You cannot inject WizBot's internal services directly into your medusa commands.
+</Note>
+
+## Custom argument parsers
+
+Inherit from `ParamParser<T>` to parse command arguments into your own types. Implement `TryParseAsync` to define how the input string is converted.
+
+```csharp
+public class ColorParser : ParamParser<System.Drawing.Color>
+{
+    public override ValueTask<ParseResult<System.Drawing.Color>> TryParseAsync(
+        AnyContext ctx,
+        string input)
+    {
+        if (int.TryParse(input.TrimStart('#'), System.Globalization.NumberStyles.HexNumber,
+            null, out var hex))
+        {
+            return ValueTask.FromResult(ParseResult<System.Drawing.Color>.Success(
+                System.Drawing.Color.FromArgb(hex)));
+        }
+
+        return ValueTask.FromResult(ParseResult<System.Drawing.Color>.Failed);
+    }
+}
+```
+
+<Warning>
+  Avoid overriding parsers for types that WizBot already handles (such as `IGuildUser`). Doing so can cause unexpected behavior across other commands.
+</Warning>
+
+## Command attributes
+
+<AccordionGroup>
+  <Accordion title="[cmd] — mark a method as a command">
+    Every command method must be annotated with `[cmd]`. You can supply aliases and inline description/args, though YAML localization files are preferred for descriptions.
+
+    ```csharp
+    [cmd("hi", "hey")]
+    public async Task HelloAsync(AnyContext ctx, string? name = null)
+        => await ctx.Channel.SendMessageAsync($"Hello, {name ?? "world"}!");
+    ```
+  </Accordion>
+  <Accordion title="[svc] — register a service">
+    Mark a class as a medusa-scoped service. Specify `Lifetime.Singleton` for a single shared instance or `Lifetime.Transient` for a new instance per injection.
+
+    ```csharp
+    [svc(Lifetime.Singleton)]
+    public class MyCounterService
+    {
+        private int _count = 0;
+        public int Increment() => ++_count;
+    }
+    ```
+  </Accordion>
+  <Accordion title="[inject] — inject a service into a command">
+    Place `[inject]` on service parameters in a command method signature. The parameter must come after the context and before any user-supplied inputs.
+
+    ```csharp
+    [cmd]
+    public async Task CountAsync(AnyContext ctx, [inject] MyCounterService counter)
+        => await ctx.Channel.SendMessageAsync($"Count: {counter.Increment()}");
+    ```
+  </Accordion>
+</AccordionGroup>

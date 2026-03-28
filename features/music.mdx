@@ -1,0 +1,145 @@
+---
+title: "Music"
+description: "Stream music from YouTube, direct URLs, and radio stations into your voice channels with full queue management."
+---
+
+WizBot can stream music directly into Discord voice channels. It supports YouTube searches, direct stream URLs, radio streams, and local files (owner-only). You must be in a voice channel to use music commands.
+
+<Warning>
+Music requires **ffmpeg** and **yt-dlp** to be installed and available on the bot's PATH. Without these dependencies, music commands will not work.
+</Warning>
+
+---
+
+## Prerequisites
+
+Before using music, ensure the following are installed on the machine running WizBot:
+
+<Steps>
+  <Step title="Install ffmpeg">
+    Download and install [ffmpeg](https://ffmpeg.org/download.html) for your platform and ensure the `ffmpeg` binary is in the system PATH.
+  </Step>
+  <Step title="Install yt-dlp">
+    Install [yt-dlp](https://github.com/yt-dlp/yt-dlp) (the recommended replacement for youtube-dl) and ensure `yt-dlp` is in the system PATH.
+  </Step>
+  <Step title="Join a voice channel">
+    Join the voice channel you want the bot to play in, then use `.join` or simply start queuing songs.
+  </Step>
+</Steps>
+
+---
+
+## Joining and leaving
+
+```
+.join                                # bot joins your current voice channel
+.destroy                             # bot leaves and clears the queue
+```
+
+The bot will also join automatically when you queue a track with `.play` or `.queue`.
+
+---
+
+## Playing music
+
+```
+.play never gonna give you up        # search YouTube and queue top result
+.play https://youtube.com/watch?v=   # queue a direct URL
+.queue bohemian rhapsody             # alias for .play
+.queuenext sweet home alabama        # queue a track to play next
+.queuesearch bohemian                # search and pick from results
+.radio https://stream.example.com    # queue a live radio stream URL
+```
+
+<Tip>
+`.play` without any arguments resumes playback if the queue is paused. `.play 3` skips to track number 3 in the queue.
+</Tip>
+
+---
+
+## Controlling playback
+
+```
+.pause                               # pause or resume playback
+.next                                # skip to the next track
+.play                                # resume if stopped, otherwise skip
+.stop                                # stop playback (keeps queue)
+.volume 50                           # set volume to 50% (0–100)
+.nowplaying                          # show what's currently playing
+```
+
+---
+
+## Queue management
+
+```
+.listqueue                           # show the current queue
+.listqueue 2                         # show page 2 of the queue
+.trackmove 3 1                       # move track #3 to position #1
+.trackremove 5                       # remove track #5 from queue
+.trackremove all                     # clear the entire queue
+.queuerepeat track                   # loop the current track
+.queuerepeat queue                   # loop the entire queue
+.queuerepeat none                    # disable repeat
+.queueshuffle                        # shuffle the queue randomly
+.wrongsong                           # remove the last song you queued
+```
+
+---
+
+## Playlists
+
+Queue an entire YouTube playlist at once.
+
+```
+.playlist https://youtube.com/playlist?list=PL...
+```
+
+WizBot will enqueue all tracks from the playlist in order.
+
+---
+
+## Lyrics
+
+```
+.lyrics                              # fetch lyrics for the current track
+.lyrics song name                    # search for lyrics by song name
+```
+
+WizBot presents a list of matches and lets you select the correct result.
+
+---
+
+## Server configuration
+
+These commands require **Manage Messages** permission.
+
+```
+.setmusichannel                      # designate current channel for music output
+.unsetmusichannel                    # remove the designated music channel
+.autodisconnect                      # toggle auto-disconnect when queue ends
+.musicquality                        # show current audio quality preset
+.musicquality Highest                # set quality preset (Lowest/Low/Medium/High/Highest)
+.queueautoplay                       # toggle autoplay of related tracks
+.queuefairplay                       # toggle fairplay (round-robin queuing)
+```
+
+---
+
+## Quick reference
+
+| Command | Description |
+|---|---|
+| `.play <query>` | Queue a track by search or URL |
+| `.queue <query>` | Same as `.play` |
+| `.pause` | Pause or resume |
+| `.next` | Skip current track |
+| `.stop` | Stop playback |
+| `.volume <0-100>` | Set volume |
+| `.listqueue` | View the queue |
+| `.trackremove <n>` | Remove a track |
+| `.queuerepeat track\|queue\|none` | Set repeat mode |
+| `.queueshuffle` | Shuffle the queue |
+| `.nowplaying` | Show current track |
+| `.lyrics` | Fetch lyrics |
+| `.destroy` | Leave voice channel |

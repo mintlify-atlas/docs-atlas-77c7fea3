@@ -1,0 +1,130 @@
+---
+title: "XP & Leveling"
+description: "Earn XP by chatting, level up, claim role rewards, customize your XP card, and compete on leaderboards."
+---
+
+WizBot tracks experience points (XP) for every user in every server. XP is earned passively by sending messages. Users level up as they accumulate XP, and server admins can award roles at specific levels.
+
+---
+
+## Earning XP
+
+XP is awarded automatically when you send messages in any non-excluded channel. There is a cooldown between awards (typically one XP award per minute per user) to prevent farming.
+
+<Note>
+XP is tracked **per server**. Your XP in one server has no effect on another server.
+</Note>
+
+---
+
+## Viewing your XP
+
+```
+.xp                                  # display your XP card image
+.xp @user                            # display another user's XP card
+```
+
+The XP card shows your current level, total XP, progress to the next level, and your server rank.
+
+---
+
+## XP leaderboard
+
+```
+.xpleaderboard                       # server XP leaderboard (page 1)
+.xpleaderboard 2                     # page 2
+.xpleaderboard --clean               # only show current server members
+```
+
+---
+
+## Admin: managing XP
+
+These commands require the **Administrator** permission.
+
+```
+.xpadd 500 @user                     # add 500 XP to a user
+.xpadd -200 @user                    # remove 200 XP from a user
+.xpadd 1000 @Role                    # add XP to all members of a role
+.xplevelset 10 @user                 # set a user directly to level 10
+.xpreset @user                       # reset a user's XP (asks for confirmation)
+.xpreset                             # reset ALL XP for the server (asks for confirmation)
+```
+
+---
+
+## XP exclusions
+
+Prevent certain channels or roles from earning XP.
+
+```
+.xpexclude server                    # toggle XP off for the whole server
+.xpexclude channel                   # toggle XP off for current channel
+.xpexclude role @SomeRole            # toggle XP off for a role
+.xpexcluded                          # list all excluded channels and roles
+```
+
+---
+
+## XP role rewards
+
+Automatically assign or remove roles when users reach certain levels.
+
+```
+.xpreward 5 @Beginner                # award @Beginner role at level 5
+.xpreward 20 @Regular                # award @Regular role at level 20
+.xprewardlist                        # list all configured XP rewards
+.xpreward 5                          # remove the reward for level 5
+```
+
+<Tip>
+When a user reaches a reward level, WizBot assigns the new role. You can configure whether previous reward roles are kept or removed by adjusting the XP reward settings.
+</Tip>
+
+---
+
+## XP notifications
+
+Control where level-up notifications are sent.
+
+```
+.xpnotify server dm                  # receive level-up DMs
+.xpnotify server                     # announce in the server channel
+.xpnotify global dm                  # global level-up DMs
+```
+
+---
+
+## XP shop
+
+Users can spend virtual currency to purchase custom XP card backgrounds and frames.
+
+```
+.xpshop                              # view available categories
+.xpshop bgs                          # browse background items
+.xpshop frames                       # browse frame items
+.xpshopbuy backgrounds summer        # buy the "summer" background
+.xpshopuse backgrounds summer        # equip the "summer" background
+.xpowned                             # list items you own
+```
+
+<Note>
+The XP shop must be enabled and stocked by the bot owner. If no items are listed, the shop has not been configured.
+</Note>
+
+---
+
+## Quick reference
+
+| Command | Description |
+|---|---|
+| `.xp` | View your XP card |
+| `.xp @user` | View another user's card |
+| `.xpleaderboard` | Server XP leaderboard |
+| `.xpadd <amount> @user` | Admin: add/remove XP |
+| `.xplevelset <level> @user` | Admin: set a user's level |
+| `.xpreset @user` | Admin: reset a user's XP |
+| `.xpexclude channel` | Exclude current channel |
+| `.xpreward <level> @role` | Set a level-up role reward |
+| `.xprewardlist` | List all XP rewards |
+| `.xpshop` | Browse the XP item shop |

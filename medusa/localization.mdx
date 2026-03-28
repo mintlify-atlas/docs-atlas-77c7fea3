@@ -1,0 +1,222 @@
+---
+title: "Localization"
+description: "Store command and response strings in YAML files for easy editing, translation, and hot-reload without restarting the bot."
+---
+
+WizBot's Medusa system supports three ways to manage your strings. Choose based on whether you need multi-language support and how much you want to rely on external files.
+
+<Tabs>
+  <Tab title="res.yml and cmds.yml">
+    ## Option 1: res.yml and cmds.yml
+
+    The simplest option for single-language medusae that may want to support localization in the future. Keep your strings in `res.yml` (response strings) and `cmds.yml` (command metadata) at the root of your project. The build system copies these files to the output automatically.
+
+    ### When to use
+
+    - You write in one language (typically English)
+    - You want strings outside your code for easy editing
+    - You may add translations later but don't need them now
+
+    ### Project structure
+
+    ```
+    uwu/
+    ├── uwu.csproj
+    ├── uwu.cs
+    ├── res.yml
+    └── cmds.yml
+    ```
+
+    ### Output structure
+
+    ```
+    medusae/uwu/
+    ├── uwu.dll
+    ├── res.yml
+    └── cmds.yml
+    ```
+
+    ### Example res.yml
+
+    ```yaml
+    uwu_greeting: "Hewwo, {0}! OwO"
+    uwu_farewell: "Bai bai, {0}~ uwu"
+    ```
+
+    ### Example cmds.yml
+
+    ```yaml
+    uwuify:
+      desc: "UwU-ifies the given text."
+      args:
+        - "<text>"
+    ```
+
+    ### Using strings in code
+
+    ```csharp
+    [cmd]
+    public async Task UwuGreetAsync(AnyContext ctx, string name)
+    {
+        var text = ctx.GetText("uwu_greeting", new object[] { name });
+        await ctx.Channel.SendMessageAsync(text);
+    }
+    ```
+  </Tab>
+
+  <Tab title="strings/ folder">
+    ## Option 2: strings/ folder
+
+    Use a `strings/` directory when you want to ship multiple languages or allow users to add translations themselves. The folder is organized by string type (`res` or `cmds`) and locale code.
+
+    ### When to use
+
+    - You want to support multiple languages
+    - You want contributors to add translations by adding new locale files
+    - You want clear separation between locales
+
+    ### Project structure
+
+    ```
+    uwu/
+    ├── uwu.csproj
+    ├── uwu.cs
+    └── strings/
+        ├── res/
+        │   ├── en-us.yml
+        │   └── ru-ru.yml
+        └── cmds/
+            ├── en-us.yml
+            └── ru-ru.yml
+    ```
+
+    ### Output structure
+
+    ```
+    medusae/uwu/
+    ├── uwu.dll
+    └── strings/
+        ├── res/
+        │   ├── en-us.yml
+        │   └── ru-ru.yml
+        └── cmds/
+            ├── en-us.yml
+            └── ru-ru.yml
+    ```
+
+    ### Adding a language
+
+    Create a new file under `strings/res/` and `strings/cmds/` using the BCP 47 locale code (for example `de-de.yml` for German or `pt-br.yml` for Brazilian Portuguese). The `en-us.yml` files serve as the base locale and fallback.
+
+    ### Example strings/res/en-us.yml
+
+    ```yaml
+    uwu_greeting: "Hello, {0}!"
+    uwu_farewell: "Goodbye, {0}!"
+    ```
+
+    ### Example strings/res/ru-ru.yml
+
+    ```yaml
+    uwu_greeting: "Привет, {0}!"
+    uwu_farewell: "Пока, {0}!"
+    ```
+
+    ### Example strings/cmds/en-us.yml
+
+    ```yaml
+    uwuify:
+      desc: "UwU-ifies the given text."
+      args:
+        - "<text>"
+    ```
+
+    ### Using strings in code
+
+    The context's `GetText` method automatically selects the correct locale based on the server's language settings:
+
+    ```csharp
+    [cmd]
+    public async Task UwuGreetAsync(AnyContext ctx, string name)
+    {
+        var text = ctx.GetText("uwu_greeting", new object[] { name });
+        await ctx.Channel.SendMessageAsync(text);
+    }
+    ```
+  </Tab>
+
+  <Tab title="Inline in code">
+    ## Option 3: Inline in code
+
+    Define everything directly in attributes and send plain strings from your command methods. No `.yml` files required.
+
+    ### When to use
+
+    - You don't need localization at all
+    - You want the simplest possible project structure
+    - Strings are short and unlikely to change
+
+    ### Specifying command metadata inline
+
+    Pass `desc` and `args` directly to the `[cmd]` attribute. This bypasses `cmds.yml` entirely.
+
+    ```csharp
+    [cmd(desc: "Greets a user by name.", args: new[] { "<name>" })]
+    public async Task GreetAsync(AnyContext ctx, string name)
+        => await ctx.Channel.SendMessageAsync($"Hello, {name}!");
+    ```
+
+    ### Sending non-localized messages
+
+    Use standard Discord.NET channel methods instead of `ctx.GetText`. There is no dependency on any `.yml` file.
+
+    ```csharp
+    [cmd]
+    public async Task PingAsync(AnyContext ctx)
+        => await ctx.Channel.SendMessageAsync("Pong!");
+    ```
+
+    ### Project structure
+
+    No auxiliary files needed:
+
+    ```
+    mymedusa/
+    ├── mymedusa.csproj
+    └── mymedusa.cs
+    ```
+
+    ### Output structure
+
+    ```
+    medusae/mymedusa/
+    └── mymedusa.dll
+    ```
+
+    <Note>
+      Inline strings cannot be edited without recompiling. If you think you might want to change wording or add translations later, prefer Option 1 or Option 2.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Hot-reloading response strings
+
+If your medusa is loaded and you update `res.yml` or any file under `strings/res/`, you do not need to reload the medusa or restart the bot. Run the following command to apply changes immediately:
+
+```
+.stringsreload
+```
+
+<Tip>
+  `.stringsreload` only reloads response strings (`res.yml` / `strings/res/*.yml`). Changes to `cmds.yml` or `strings/cmds/*.yml` require a medusa reload with `.meunload` followed by `.meload`.
+</Tip>
+
+## Choosing an option
+
+| | Option 1: res/cmds | Option 2: strings/ | Option 3: Inline |
+|---|---|---|---|
+| Single language | Yes | Yes | Yes |
+| Multi-language | No | Yes | No |
+| Strings outside code | Yes | Yes | No |
+| Hot-reload responses | Yes | Yes | No |
+| Fewest files | No | No | Yes |

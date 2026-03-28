@@ -1,0 +1,124 @@
+---
+title: Docker guide
+description: Run WizBot in a Docker container using Docker or Docker Compose.
+---
+
+WizBot ships a pre-built container image at `ghcr.io/wizkiller96/wizbot:v6`. You can run it with a single `docker run` command or manage it with Docker Compose.
+
+## Prerequisites
+
+- [Docker Engine](https://docs.docker.com/engine/install/)
+- [Docker Compose](https://docs.docker.com/compose/install/) (optional, but recommended)
+
+<Tip>
+  Complete the [credentials guide](/self-hosting/credentials) to create a Discord bot application and get your bot token before continuing.
+</Tip>
+
+## Setup
+
+<Tabs>
+  <Tab title="Docker">
+    <Steps>
+      <Step title="Create a working directory">
+        Move to the location where you want WizBot's data folder to live, then create it:
+
+        ```sh
+        cd ~ && mkdir wizbot && cd wizbot && mkdir data
+        ```
+      </Step>
+
+      <Step title="Start the container">
+        Replace `YOUR_TOKEN_HERE` with the bot token from the [credentials guide](/self-hosting/credentials):
+
+        ```sh
+        docker run -d --name wizbot ghcr.io/wizkiller96/wizbot:v6 -e bot_token=YOUR_TOKEN_HERE -v "./data:/app/data" && docker logs -f --tail 500 wizbot
+        ```
+
+        The command starts the container in detached mode and then streams the last 500 log lines so you can confirm the bot comes online.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Docker Compose">
+    <Steps>
+      <Step title="Create a working directory">
+        Choose a directory for your WizBot stack. This guide uses `/opt/stacks/wizbot/`, but any path works:
+
+        ```sh
+        mkdir -p /opt/stacks/wizbot && cd /opt/stacks/wizbot
+        ```
+      </Step>
+
+      <Step title="Create docker-compose.yml">
+        Create the file with your preferred editor (e.g. `nano docker-compose.yml`) and paste the following configuration:
+
+        ```yaml
+        services:
+          wizbot:
+            image: ghcr.io/wizkiller96/wizbot:v6
+            container_name: wizbot
+            restart: unless-stopped
+            environment:
+              TZ: Europe/Rome # Modify this to your timezone
+              bot_token: YOUR_TOKEN_HERE
+            volumes:
+              - /opt/stacks/wizbot/data:/app/data
+        networks: {}
+        ```
+
+        Replace `YOUR_TOKEN_HERE` with your bot token and adjust `TZ` to your [timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+      </Step>
+
+      <Step title="Start the bot">
+        ```sh
+        docker compose up -d
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Updating WizBot
+
+<Tabs>
+  <Tab title="Docker">
+    <Steps>
+      <Step title="Pull the latest image">
+        ```sh
+        docker pull ghcr.io/wizkiller96/wizbot:v6
+        ```
+      </Step>
+
+      <Step title="Re-run the container">
+        Stop and remove the old container, then start a new one with the same command you used during setup:
+
+        ```sh
+        docker rm -f wizbot
+        docker run -d --name wizbot ghcr.io/wizkiller96/wizbot:v6 -e bot_token=YOUR_TOKEN_HERE -v "./data:/app/data" && docker logs -f --tail 500 wizbot
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Docker Compose">
+    <Steps>
+      <Step title="Navigate to your stack directory">
+        ```sh
+        cd /opt/stacks/wizbot
+        ```
+      </Step>
+
+      <Step title="Pull the latest image">
+        ```sh
+        docker compose pull
+        ```
+      </Step>
+
+      <Step title="Restart the containers">
+        ```sh
+        docker compose up -d
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>

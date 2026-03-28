@@ -1,0 +1,300 @@
+---
+title: "Administration"
+description: "Server management tools for moderation, logging, greet messages, channel control, and automated protection — all in one place."
+---
+
+WizBot's administration module gives server staff fine-grained control over users, channels, and automated behavior. Most commands require the appropriate Discord guild permission (e.g. Kick Members, Ban Members, Administrator).
+
+<CardGroup cols={2}>
+  <Card title="Moderation" icon="gavel">
+    Ban, kick, mute, warn, and purge users and messages.
+  </Card>
+  <Card title="Greet & Goodbye" icon="door-open">
+    Send customizable welcome and farewell messages.
+  </Card>
+  <Card title="Server Logging" icon="clipboard-list">
+    Audit channel activity — joins, bans, edits, and more.
+  </Card>
+  <Card title="Protection" icon="shield">
+    Anti-spam, anti-raid, and alt-account detection.
+  </Card>
+  <Card title="Roles" icon="tag">
+    Auto-assign roles, self-assignable roles, and VC roles.
+  </Card>
+  <Card title="Channel Management" icon="hash">
+    Create, delete, and configure text and voice channels.
+  </Card>
+</CardGroup>
+
+---
+
+## Moderation
+
+### Banning users
+
+```
+.ban @user reason goes here
+.ban 1h @user temporary ban for one hour
+.unban username#1234
+.softban @user kicks and removes their recent messages
+```
+
+`ban` sends the user a DM with the reason before applying the ban. Use a timespan prefix (e.g. `1h`, `7d`) for a temporary ban that automatically lifts.
+
+`softban` bans then immediately unbans, which purges the user's recent messages without a permanent ban.
+
+### Kicking users
+
+```
+.kick @user reason goes here
+```
+
+### Timeouts
+
+```
+.timeout @user 10m spamming
+```
+
+Requires the **Moderate Members** permission. Maximum timeout duration is 28 days (Discord limit).
+
+### Warning system
+
+Warnings are tracked per-guild. You can configure automated punishments that trigger at warning thresholds.
+
+```
+.warn @user repeated rule violations
+.warn 2 @user serious offence        # applies weight 2
+.warnlog @user                       # view a user's warnings
+.warnlogall                          # view all warned users
+.warnclear @user                     # clear all warnings for user
+.warnclear @user 3                   # clear warning #3
+.warndelete @user 2                  # permanently delete warning #2
+.warnexpire 30                       # warnings expire after 30 days
+```
+
+Set automated punishments at warning thresholds:
+
+```
+.warnpunish 3 mute 10m              # mute for 10 min at 3 warnings
+.warnpunish 5 kick                  # kick at 5 warnings
+.warnpunish 10 ban                  # ban at 10 warnings
+.warnpunishlist                     # show current punish thresholds
+```
+
+### Purging messages
+
+```
+.prune 50                            # delete last 50 messages
+.prune @user 20                      # delete @user's last 20 messages
+.prune                               # delete bot's own messages
+.prune --safe                        # skip pinned messages
+.prunecancel                         # cancel an ongoing prune
+```
+
+<Warning>
+Discord only allows bulk-deleting messages that are less than 14 days old. Messages older than this will be skipped.
+</Warning>
+
+### Muting users
+
+WizBot supports full mutes, chat-only mutes, and voice-only mutes.
+
+```
+.mute @user flooding
+.mute 30m @user temporary mute for 30 minutes
+.unmute @user
+
+.chatmute @user                      # mute in text channels only
+.chatunmute @user
+
+.voicemute @user                     # mute in voice channels only
+.voiceunmute @user
+
+.muterole                            # show the current mute role
+.muterole @Muted                     # set the mute role
+```
+
+### Mass actions
+
+```
+.massban 123456789 987654321         # ban multiple user IDs
+.masskick 123456789 987654321        # kick multiple user IDs
+```
+
+---
+
+## Greet and goodbye messages
+
+Enable welcome messages when users join, leave, or boost the server.
+
+```
+.greet                               # toggle join greeting on/off
+.greetmsg Welcome {user.mention}!   # set the greeting message
+.greetdel 60                         # auto-delete greeting after 60s
+
+.greetdm                             # toggle DM greeting on/off
+.greetdmmsg Hello {user}!           # set the DM greeting message
+
+.bye                                 # toggle goodbye message on/off
+.byemsg Goodbye {user}!             # set the goodbye message
+.byedel 30                           # auto-delete goodbye after 30s
+
+.boost                               # toggle boost message on/off
+.boostmsg Thanks for boosting!      # set the boost message
+
+.greettest                           # preview the greeting message
+.byetest                             # preview the goodbye message
+```
+
+<Tip>
+Greeting messages support placeholders like `{user}`, `{user.mention}`, `{server}`, and `{server.membercount}` for dynamic content.
+</Tip>
+
+---
+
+## Server logging
+
+Log server events to a designated channel.
+
+```
+.logserver enable                    # enable logging in current channel
+.logserver disable                   # disable all logging
+.logignore #channel                  # exclude a channel from logs
+.logignore @user                     # exclude a user from logs
+```
+
+Logged events include: message edits and deletes, user joins/leaves, bans/unbans, role changes, channel creation/deletion, and voice channel activity.
+
+---
+
+## Protection
+
+### Anti-spam
+
+Automatically punish users who send too many messages in a short window.
+
+```
+.antispam 5 mute 10m                # mute for 10m after 5 messages
+.antispam 3 kick                    # kick after 3 spam messages
+.antispam 4 ban                     # ban after 4 spam messages
+.antispamignore                     # toggle spam ignore for current channel
+.antispam                           # disable anti-spam
+.antilist                           # show all active protections
+```
+
+### Anti-raid
+
+Detect and respond to coordinated mass-join raids.
+
+```
+.antiraid 10 30 kick                # kick if 10 users join in 30s
+.antiraid 5 10 mute 1h              # mute for 1h in 5 users / 10s
+.antiraid                           # disable anti-raid
+```
+
+### Anti-alt
+
+Block newly created accounts from joining.
+
+```
+.antialt 7d kick                    # kick accounts younger than 7 days
+.antialt 30d mute 1h                # mute accounts < 30 days old
+.antialt                            # disable anti-alt
+```
+
+---
+
+## Roles
+
+### Auto-assignable roles (AAR)
+
+Automatically assign roles when users join the server.
+
+```
+.autoassignrole @Member              # toggle role on the auto-assign list
+.autoassignrole                      # list current auto-assign roles
+```
+
+### Self-assignable roles (SAR)
+
+Allow users to give themselves roles with `.iam`.
+
+```
+.saradd @Member                      # add @Member to the self-assign list
+.sarremove @Member                   # remove from the self-assign list
+.sarlist                             # list available self-assign roles
+.iam @Member                         # user claims the role
+.iamnot @Member                      # user removes the role
+.sarautodelete                       # toggle auto-delete of .iam/.iamnot commands
+.sarexclusive 1                      # make group 1 exclusive (one role at a time)
+```
+
+### Voice channel roles (VcRole)
+
+Assign a role automatically when a user joins a specific voice channel.
+
+```
+.vcrole #VoiceChannel @Role          # link a role to a voice channel
+.vcrolelist                          # list all vc-role links
+.vcrolerm #VoiceChannel              # remove the link
+```
+
+---
+
+## Channel management
+
+```
+.creatxtchanl my-new-channel         # create a text channel
+.deltxtchanl #my-channel             # delete a text channel
+.creatvoichanl Gaming                # create a voice channel
+.delvoichanl General                 # delete a voice channel
+
+.settopic New topic text here        # set channel topic
+.setchanlname new-name               # rename the current channel
+.slowmode 10s                        # enable 10s slowmode
+.slowmode                            # disable slowmode
+.agerestrict                         # toggle NSFW flag on channel
+```
+
+---
+
+## Message tools
+
+```
+.say #channel Hello there!           # send a message as the bot
+.edit 1234567890 new text            # edit a bot message by ID
+.delete 1234567890                   # delete a message by ID
+.delmsgoncmd                         # toggle delete-command-on-use
+.autopublish                         # toggle auto-publish in announcement channels
+```
+
+---
+
+## Nickname management
+
+```
+.setnick New Bot Name                # change the bot's nickname
+.setnick @user New Nickname          # change a user's nickname
+```
+
+---
+
+## Server appearance
+
+```
+.setservericon https://...           # set the server icon
+.setserverbanner https://...         # set the server banner (Tier 2+)
+```
+
+---
+
+## Other tools
+
+```
+.timezone America/New_York           # set the server's timezone
+.deafen @user                        # server-deafen a user
+.undeafen @user                      # remove server deafen
+.imageonlychannel                    # toggle image-only mode
+.linkonlychannel                     # toggle link-only mode
+.threadcreate Thread Name            # create a thread from a message
+```

@@ -1,0 +1,158 @@
+---
+title: "Games"
+description: "Mini-games to play in your server — trivia, hangman, tic-tac-toe, typing tests, minesweeper, and more."
+---
+
+WizBot includes a variety of mini-games that server members can play together in any text channel. Most games are single-session and start immediately when the command is used.
+
+<CardGroup cols={2}>
+  <Card title="Trivia" icon="circle-question">
+    Answer questions to earn points in a timed round.
+  </Card>
+  <Card title="Hangman" icon="ghost">
+    Guess the word letter by letter before you run out of chances.
+  </Card>
+  <Card title="Tic-tac-toe" icon="grid-2x2">
+    Challenge another user or the bot to a game.
+  </Card>
+  <Card title="Minesweeper" icon="bomb">
+    Generate a spoiler-hidden minesweeper board.
+  </Card>
+  <Card title="8-ball" icon="circle">
+    Ask a yes/no question and receive a mystical answer.
+  </Card>
+  <Card title="Choose" icon="shuffle">
+    Pick a random option from a semicolon-separated list.
+  </Card>
+</CardGroup>
+
+---
+
+## Trivia
+
+Start a trivia game in the current channel. Players answer questions to score points.
+
+```
+.t                                   # start trivia with defaults
+.t 20                                # play 20 questions
+.t stop                              # stop an ongoing trivia game
+.tl                                  # show the trivia leaderboard
+```
+
+Questions come from WizBot's built-in trivia database. The first person to type the correct answer earns a point. The game ends when the question limit is reached or a user types `.t stop`.
+
+---
+
+## Hangman
+
+Guess the hidden word one letter at a time.
+
+```
+.hangman                             # start a hangman game
+.hangmanlist                         # list available word categories
+.hangman movies                      # start hangman with movie-themed words
+```
+
+Reply with a single letter to guess. The game shows the current state of the word after each guess. You have a limited number of wrong guesses before the game ends.
+
+---
+
+## Tic-tac-toe
+
+Challenge a user to tic-tac-toe.
+
+```
+.ttt @user                           # challenge @user to a game
+```
+
+Players take turns typing a number (1–9) corresponding to the grid position. The bot displays the board after each move.
+
+---
+
+## Typing speed test
+
+Test how fast you can type a given passage.
+
+```
+.typetest                            # start a typing speed test
+```
+
+The bot posts a passage of text. Type it as accurately and quickly as possible. Your result is scored in words per minute (WPM).
+
+---
+
+## Minesweeper
+
+Generate a minesweeper board using Discord's spoiler tags. Click cells to reveal them.
+
+```
+.minesweeper                         # generate a board with 12 mines
+.minesweeper 20                      # generate a board with 20 mines
+```
+
+The board is a 9×10 grid. Hidden cells are spoiler-tagged so you can play without seeing all the answers.
+
+---
+
+## 8-ball
+
+Ask a yes/no question and receive one of many possible responses.
+
+```
+.8ball Will I win today?
+```
+
+---
+
+## Choose
+
+Pick randomly from a list of options separated by semicolons.
+
+```
+.choose pizza;sushi;tacos
+```
+
+WizBot picks one option at random and responds with it.
+
+---
+
+## Acrophobia
+
+A word game where players are given random letters and must form an acronym that the group votes on.
+
+```
+.acrophobia                          # start an acrophobia round
+```
+
+The bot posts a set of starting letters. Players type a phrase where each word starts with the given letters. After submissions close, everyone votes on the best acronym.
+
+---
+
+## Nunchi
+
+A counting game. Players must post the next consecutive number. Posting out of turn or repeating resets the count.
+
+```
+.nunchi                              # start a nunchi game in this channel
+```
+
+The community collectively tries to count as high as possible in order, without any single person posting twice in a row.
+
+---
+
+## Quick reference
+
+| Command | Description |
+|---|---|
+| `.t` | Start trivia |
+| `.t stop` | Stop trivia |
+| `.tl` | Trivia leaderboard |
+| `.hangman` | Start hangman |
+| `.hangmanlist` | List hangman categories |
+| `.ttt @user` | Start tic-tac-toe |
+| `.typetest` | Typing speed test |
+| `.minesweeper [mines]` | Generate minesweeper board |
+| `.8ball <question>` | Ask the 8-ball |
+| `.choose a;b;c` | Pick randomly from options |
+| `.acrophobia` | Start an acrophobia game |
+| `.nunchi` | Start a nunchi game |

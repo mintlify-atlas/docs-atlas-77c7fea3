@@ -1,0 +1,169 @@
+---
+title: "Gambling & Economy"
+description: "A full virtual currency economy with gambling games, a shop, raffles, waifus, and more."
+---
+
+WizBot includes a complete virtual economy system. Users earn, spend, and gamble a server currency. Server admins can configure the currency name and symbol. All amounts are in the configured currency unit.
+
+<CardGroup cols={2}>
+  <Card title="Currency" icon="coins">
+    Check balances, transfer funds, and claim periodic rewards.
+  </Card>
+  <Card title="Gambling games" icon="dice">
+    Bet roll, slots, coin flip, rock-paper-scissors, and more.
+  </Card>
+  <Card title="Leaderboard" icon="trophy">
+    See who has the most currency on the server or globally.
+  </Card>
+  <Card title="Raffle" icon="ticket">
+    Randomly pick winners from server members.
+  </Card>
+</CardGroup>
+
+---
+
+## Currency basics
+
+### Checking your balance
+
+```
+.cash                                # show your current balance
+.cash @user                          # show another user's balance
+```
+
+A bank button is attached to your balance display — click it to check your bank balance in a private ephemeral message.
+
+### Transferring currency
+
+```
+.give 500 @user                      # send 500 to another user
+.give 500 @user Thanks for helping!  # transfer with a note
+```
+
+### Admin: awarding and taking currency
+
+These commands require the **Administrator** permission.
+
+```
+.award 1000 @user                    # give a user 1000 currency
+.award 500 @VIPRole                  # award all members of a role
+.take 200 @user                      # remove currency from a user
+.take 100 @role                      # remove from all role members
+```
+
+### Timely reward
+
+Claim a periodic currency reward (configured by the bot owner).
+
+```
+.timely                              # claim your daily/periodic reward
+```
+
+If a vote reward is configured, `.vote` shows voting links and claims the reward.
+
+### Transaction history
+
+```
+.currencytransactions                # view your recent transactions
+.currencytransactions 2              # page 2
+.currencytransaction abc123          # look up a specific transaction by ID
+```
+
+---
+
+## Gambling games
+
+<Warning>
+All gambling commands use real virtual currency. You can lose what you bet. There is no real money involved — this is purely for fun within Discord.
+</Warning>
+
+### Bet roll
+
+Roll a number between 1 and 100. Higher rolls win more.
+
+```
+.betroll 100                         # bet 100 on a dice roll
+```
+
+Multipliers increase at certain roll thresholds (e.g. 66+, 90+, 100).
+
+### Slots
+
+```
+.slots 50                            # spin the slot machine for 50
+```
+
+### Coin flip (bet flip)
+
+```
+.betflip 100 h                       # bet 100 on heads
+.betflip 100 t                       # bet 100 on tails
+```
+
+### Rock, paper, scissors
+
+```
+.rps r 100                           # rock — bet 100
+.rps p 50                            # paper — bet 50
+.rps s 200                           # scissors — bet 200
+```
+
+WizBot uses rockets, paperclips, and scissors as icons. Omit the amount to play for free.
+
+### Lucky Ladder
+
+Bet on a multiplier ladder — your position is revealed after betting.
+
+```
+.luckyladder 500                     # bet 500 on the lucky ladder
+```
+
+### Rakeback
+
+A small portion of your gambling losses accumulates as rakeback, which you can claim.
+
+```
+.rakeback                            # check and claim available rakeback
+```
+
+---
+
+## Leaderboard
+
+```
+.leaderboard                         # global richest users
+.leaderboard --clean                 # only show users in this server
+```
+
+---
+
+## Raffle
+
+Randomly pick an online server member as a winner.
+
+```
+.raffle                              # pick a random online member
+.raffle @Role                        # pick from members with a role
+.raffleany @Role                     # pick from all members (including offline)
+```
+
+---
+
+## Quick reference
+
+| Command | Description |
+|---|---|
+| `.cash` | Check your balance |
+| `.give <amount> @user` | Transfer currency |
+| `.timely` | Claim periodic reward |
+| `.award <amount> @user` | Admin: add currency |
+| `.take <amount> @user` | Admin: remove currency |
+| `.betroll <amount>` | Dice roll bet |
+| `.slots <amount>` | Slot machine |
+| `.betflip <amount> h/t` | Coin flip bet |
+| `.rps r/p/s [amount]` | Rock-paper-scissors |
+| `.luckyladder <amount>` | Lucky ladder bet |
+| `.rakeback` | Claim rakeback |
+| `.leaderboard` | Richest users |
+| `.raffle` | Random member picker |
+| `.currencytransactions` | Transaction log |

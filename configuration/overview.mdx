@@ -1,0 +1,115 @@
+---
+title: "Configuration Overview"
+description: "Customize WizBot's behavior for your server — prefix, language, verbose errors, and more."
+---
+
+WizBot's server-level configuration is managed entirely through Discord commands. There are no web dashboards or config files to edit manually — everything is changed on the fly from within your server.
+
+## Command prefix
+
+By default, WizBot responds to commands starting with `.` (dot). You can change this per-server with:
+
+```
+.prefix <newprefix>
+```
+
+**Examples:**
+
+```
+.prefix !
+.prefix ?
+.prefix wiz
+```
+
+To check the current prefix, run `.prefix` with no arguments.
+
+<Note>
+  The prefix change takes effect immediately. All command examples in these docs use the default `.` prefix — substitute yours as needed.
+</Note>
+
+## Verbose errors
+
+When a command fails silently (e.g., you lack permissions or the syntax is wrong), WizBot can explain why. Toggle this on or off with:
+
+```
+.verbose
+```
+
+When verbose mode is on, WizBot sends a message explaining why a command was blocked or failed. This is useful during initial setup and for troubleshooting permission issues.
+
+## Language / locale
+
+WizBot supports multiple response languages. Use these commands to manage localization:
+
+| Command | Description |
+|---|---|
+| `.langset <language-code>` | Set the bot's response language for this server (e.g., `en-US`, `de-DE`) |
+| `.langset default` | Reset to the bot's global default language |
+| `.langs` | List all available language codes |
+
+## Permission role
+
+By default, only server administrators can manage WizBot's permissions. You can delegate permission management to a specific role:
+
+```
+.permrole <role>
+```
+
+To reset it back to admins only:
+
+```
+.permrole reset
+```
+
+## Configuration categories
+
+<AccordionGroup>
+  <Accordion title="Gambling configuration">
+    The gambling and economy system has its own configurable settings managed through `.config gambling`:
+
+    - Currency name and sign
+    - Minimum and maximum bet amounts
+    - Timely reward amount and cooldown
+    - Wheel of fortune multipliers
+    - Slot machine configuration
+
+    Run `.config gambling` to view and change these settings interactively.
+  </Accordion>
+
+  <Accordion title="XP configuration">
+    The XP system behavior can be tuned with `.config xp`:
+
+    - XP earned per message
+    - Cooldown between XP gains
+    - Whether XP notifications are sent
+
+    Run `.config xp` to view current settings and make changes.
+  </Accordion>
+
+  <Accordion title="Games configuration">
+    Game module settings are accessible via `.config games`:
+
+    - Trivia timeout
+    - Hangman timeout
+    - Other game-specific tuning
+
+    Run `.config games` to inspect and edit these values.
+  </Accordion>
+</AccordionGroup>
+
+## Data files
+
+When WizBot is self-hosted, its configuration is stored in the `data/` folder inside the bot's installation directory:
+
+| File | Purpose |
+|---|---|
+| `data/creds.yml` | Bot token and owner credentials |
+| `data/bot.yml` | General bot settings |
+| `data/gambling.yml` | Economy and gambling config |
+| `data/xp.yml` | XP system config |
+| `data/games.yml` | Games config |
+| `data/medusae/medusa.yml` | Loaded Medusa plugin list |
+
+<Warning>
+  Edit these files only when the bot is stopped, or use the in-Discord `.config` commands while it's running. Manually editing YAML while the bot is running can cause your changes to be overwritten.
+</Warning>

@@ -1,0 +1,91 @@
+{
+  "projectType": "saas",
+  "projectName": "WizBot",
+  "projectDescription": "WizBot is an open source, self-hostable Discord bot built on .NET 8, offering moderation, music, economy, games, XP, and an extensible plugin system called Medusa.",
+  "theme": "almond",
+  "primaryColor": "#ecddd7",
+  "lightColor": "#7d5552",
+  "darkColor": "#b497b8",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "self-hosting/desktop-guide",
+              "self-hosting/cli-guide",
+              "self-hosting/docker-guide",
+              "self-hosting/source-guide",
+              "self-hosting/credentials"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/administration",
+              "features/permissions",
+              "features/music",
+              "features/gambling-economy",
+              "features/xp-leveling",
+              "features/games",
+              "features/utility",
+              "features/searches"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/overview",
+              "configuration/expressions",
+              "configuration/permissions-guide"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "groups": [
+          {
+            "group": "Medusa Plugin System",
+            "pages": [
+              "medusa/overview",
+              "medusa/creating-a-medusa",
+              "medusa/snek-lifecycle",
+              "medusa/localization"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Music playback with yt-dlp and ffmpeg support",
+    "Economy and gambling system (currency, shop, blackjack, slots, waifus)",
+    "XP and leveling system with clubs",
+    "Server administration (moderation, auto-roles, logging, mute, ban)",
+    "Permission system with fine-grained command control",
+    "Expressions (custom bot responses and triggers)",
+    "Games (trivia, hangman, tic-tac-toe, fish, acrophobia, quests)",
+    "Utility commands (reminders, quotes, AFK, aliases, AI, giveaways)",
+    "Searches (anime, crypto, Pokémon, stream notifications, translation)",
+    "Medusa dynamic plugin system for runtime-loadable extensions",
+    "Self-hostable via Docker, Linux CLI, Desktop (Upeko), or from source",
+    "Localization support with multi-language response strings"
+  ],
+  "publicApiSurface": [
+    ".meload / .meunload / .meinfo / .melist — Medusa plugin management commands",
+    "Snek — base class for Medusa modules with lifecycle hooks (InitializeAsync, DisposeAsync)",
+    "ExecOnMessageAsync / ExecInputTransformAsync / ExecPreCommandAsync / ExecPostCommandAsync / ExecOnNoCommandAsync — Snek lifecycle hooks",
+    "SnekCommand — command definition with AnyContext / GuildContext / DmContext execution contexts",
+    "ParamParser — custom argument parser for Medusa commands",
+    "[svc] attribute — service registration for Medusa dependency injection",
+    "dotnet new wiz-medusa — project template for scaffolding a new Medusa",
+    "res.yml / cmds.yml — localization string files for Medusa responses and commands",
+    "data/medusae/ — directory for installing Medusa plugin DLLs",
+    "data/creds.yml — bot credentials and configuration file",
+    "GrpcApiService — internal gRPC API surface for coordinator integration"
+  ]
+}

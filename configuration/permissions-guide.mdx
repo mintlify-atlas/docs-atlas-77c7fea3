@@ -1,0 +1,177 @@
+---
+title: "Permissions Guide"
+description: "Control which roles, channels, and users can run WizBot commands in your server."
+---
+
+WizBot has a layered permission system that lets you enable or disable any command or module for specific roles, channels, or users. Permissions are checked in order from most specific to least specific.
+
+## Permission hierarchy
+
+```
+Server (global toggle)
+  └── Channel (per-channel toggle)
+        └── Role (per-role toggle)
+              └── User (per-user toggle)
+```
+
+## Viewing permissions
+
+```
+.listperms           # list all active permission rules (page 1)
+.listperms 2         # view page 2
+```
+
+## Server-wide permissions
+
+Enable or disable a command or entire module for the whole server.
+
+```
+.srvrcmd ban disable             # disable .ban server-wide
+.srvrcmd ban enable              # re-enable .ban server-wide
+.srvrmdl Gambling disable        # disable the entire Gambling module
+.srvrmdl Gambling enable         # re-enable the Gambling module
+.allsrvrmdls disable             # disable ALL modules server-wide
+.allsrvrmdls enable              # re-enable all modules
+```
+
+## Role permissions
+
+Restrict or allow commands for users with a specific role.
+
+```
+.rolecmd ban enable @Moderator   # let Moderators use .ban
+.rolecmd slots disable @everyone # stop everyone from using .slots
+.rolemdl Gambling enable @VIP    # give VIP access to the Gambling module
+.allrolemdls disable @Muted      # disable all commands for Muted role
+```
+
+## Channel permissions
+
+Restrict commands to specific channels.
+
+```
+.chnlcmd play enable #music      # allow .play only in #music
+.chnlmdl Music enable #music-bot # allow Music module only in #music-bot
+.allchnlmdls disable #read-only  # disable all commands in #read-only
+```
+
+## User permissions
+
+Grant or deny commands to individual users regardless of their roles.
+
+```
+.usrcmd ban enable @TrustedUser  # let a specific user use .ban
+.usrcmd slots disable @Spammer   # stop a user from using .slots
+.usrmdl Gambling disable @User   # disable Gambling for one user
+.allusrmdls enable @User         # enable all modules for a user
+```
+
+## Managing rules
+
+```
+.moveperm 5 2        # move rule #5 to position #2 (higher = checked first)
+.removeperm 3        # remove permission rule #3
+.resetperms          # wipe all custom rules and restore defaults
+```
+
+<Warning>
+  `.resetperms` removes all permission rules immediately with no confirmation.
+</Warning>
+
+## Permission role delegation
+
+By default, only server administrators can manage WizBot's permissions. To allow a specific role to manage permissions:
+
+```
+.permrole @Moderators    # give this role permission management access
+.permrole reset          # restore admin-only access
+```
+
+## Verbose mode
+
+When a command is blocked by a permission rule, WizBot is silent by default. Enable verbose mode to see an explanation:
+
+```
+.verbose
+```
+
+Run `.verbose` again to toggle it off.
+
+## Command cooldowns
+
+Add a per-user cooldown to any command to prevent spam:
+
+```
+.cmdcooldown 30 slots       # 30-second cooldown on .slots
+.cmdcooldown 0 slots        # remove cooldown from .slots
+.allcmdcooldowns            # list all active cooldowns
+```
+
+## Filter system
+
+WizBot can automatically delete messages that match filter rules.
+
+<AccordionGroup>
+  <Accordion title="Word filter">
+    Block messages containing specific words or phrases.
+
+    | Command | Description |
+    |---|---|
+    | `.lstfilterwords` | List all filtered words |
+    | `.filterword <word>` | Toggle a word in the filter (add or remove) |
+    | `.srvrfilterwords` | Toggle word filter server-wide |
+    | `.chnlfilterwords` | Toggle word filter in the current channel |
+    | `.fwclear` | Remove all filtered words |
+
+    Filtered messages are deleted automatically.
+  </Accordion>
+
+  <Accordion title="Link filter">
+    Block messages containing any URLs.
+
+    | Command | Description |
+    |---|---|
+    | `.srvrfilterlin` | Toggle link filter server-wide |
+    | `.chnlfilterlin` | Toggle link filter in the current channel |
+
+    When enabled, any message with a URL is automatically deleted.
+  </Accordion>
+
+  <Accordion title="Invite filter">
+    Block Discord server invite links.
+
+    | Command | Description |
+    |---|---|
+    | `.srvrfilterinv` | Toggle invite filter server-wide |
+    | `.chnlfilterinv` | Toggle invite filter in the current channel |
+
+    When enabled, messages containing `discord.gg/` invite links are deleted.
+  </Accordion>
+</AccordionGroup>
+
+## Setting up permissions: a practical example
+
+<Steps>
+  <Step title="Enable verbose mode">
+    Run `.verbose` so you can see feedback as you configure things.
+  </Step>
+  <Step title="Check existing rules">
+    Run `.listperms` to see if any rules are already in place.
+  </Step>
+  <Step title="Restrict a module to one channel">
+    Disable the module server-wide, then re-enable it in the target channel:
+    ```
+    .srvrmdl Music disable
+    .chnlmdl Music enable #music-bot
+    ```
+  </Step>
+  <Step title="Grant a role access">
+    Allow a specific role to use music commands regardless of channel restrictions:
+    ```
+    .rolemdl Music enable @DJ
+    ```
+  </Step>
+  <Step title="Verify">
+    Test the commands as a user without the DJ role — music commands should be blocked everywhere except `#music-bot`. Users with the DJ role should be able to use them anywhere.
+  </Step>
+</Steps>

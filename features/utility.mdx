@@ -1,0 +1,218 @@
+---
+title: "Utility"
+description: "Practical tools for reminders, quotes, AFK status, repeaters, giveaways, aliases, unit conversion, and more."
+---
+
+WizBot's utility module provides everyday convenience commands that help keep your server organised and your members informed.
+
+<CardGroup cols={2}>
+  <Card title="Reminders" icon="clock">
+    Set timed reminders for yourself or a channel.
+  </Card>
+  <Card title="Quotes" icon="quote-left">
+    Save and retrieve custom quotes by keyword.
+  </Card>
+  <Card title="Repeater" icon="repeat">
+    Post a message on a recurring schedule.
+  </Card>
+  <Card title="Giveaways" icon="gift">
+    Run reaction-based giveaways with a timer.
+  </Card>
+  <Card title="AFK" icon="moon">
+    Let others know you're away when they mention you.
+  </Card>
+  <Card title="Aliases" icon="terminal">
+    Create custom shortcuts for any command.
+  </Card>
+</CardGroup>
+
+---
+
+## Reminders
+
+Set reminders that WizBot will deliver to you via DM or in the current channel.
+
+```
+.remind me 30m take a break
+.remind here 2h30m server event starting
+.remind me 1d daily quest reset
+.remind #announcements 6h Daily reset in 10 minutes!
+```
+
+Time formats accept combinations of `d` (days), `h` (hours), `m` (minutes), and `s` (seconds): `1d12h`, `30m`, `90s`, etc.
+
+```
+.remindlist                          # list your upcoming reminders
+.reminddelete 3                      # delete reminder #3
+```
+
+---
+
+## Quotes
+
+Save reusable snippets of text indexed by keyword.
+
+```
+.qp rules                            # print a random quote with keyword "rules"
+.qadd rules Use common sense.        # add a quote under keyword "rules"
+.qlist                               # list all quotes (page 1)
+.qlist 2                             # page 2
+.qdel abc123                         # delete a quote by its ID
+.qsearch keyword                     # search quotes by keyword or text
+```
+
+<Tip>
+Quotes support the same embed and placeholder syntax as greeting messages, so you can store rich formatted content.
+</Tip>
+
+---
+
+## AFK status
+
+Mark yourself as away. WizBot will notify others when they mention you.
+
+```
+.afk                                 # set AFK with default reason
+.afk Working on something big        # set AFK with a custom message
+```
+
+Your AFK status is cleared automatically the next time you send a message.
+
+---
+
+## Aliases
+
+Create custom shortcuts that map to any existing command.
+
+```
+.alias p play                        # .p now runs .play
+.alias ban ban                       # rename a command
+.aliaslist                           # view all aliases
+.aliasdel p                          # remove an alias
+```
+
+<Note>
+Aliases require **Manage Messages** permission to create or delete.
+</Note>
+
+---
+
+## Repeater
+
+Post a message repeatedly on a set interval or at a specific time each day. Requires **Manage Messages** permission.
+
+```
+.repeat 1h Check the pins!           # repeat every hour in current channel
+.repeat #announcements 6h Daily reset coming up!
+.repeat 08:00 Good morning everyone!  # repeat daily at 08:00 server time
+.repeatlist                          # list all active repeaters
+.repeatremove 1                      # remove repeater #1
+.repeatinvoke 1                      # manually trigger repeater #1 now
+.repeatskip 1                        # skip the next scheduled run of repeater #1
+```
+
+---
+
+## Giveaways
+
+Run reaction-based giveaways. Users react to an embed to enter; the winner is picked automatically when time runs out. Requires **Manage Messages** permission.
+
+```
+.ga start 24h One month of Discord Nitro
+.ga start 1h30m Steam game key
+.ga end abc123                       # end a giveaway early by its ID
+.ga reroll abc123                    # pick a new winner for a finished giveaway
+.ga list                             # list active giveaways
+```
+
+Users react with 🎉 on the giveaway embed to enter. The giveaway ID is shown in the embed footer.
+
+---
+
+## Unit conversion
+
+Convert between common units.
+
+```
+.convert 100 meters feet
+.convert 32 celsius fahrenheit
+.convert 5 kg lbs
+.convertlist                         # list all supported unit types
+```
+
+---
+
+## Server and user info
+
+```
+.stats                               # bot statistics (uptime, guilds, memory)
+.ping                                # measure bot response latency
+.userid                              # your user ID
+.userid @user                        # another user's ID
+.roleid @Role                        # a role's ID
+.channelid                           # current channel ID
+.serverid                            # current server ID
+.roles                               # list all server roles
+.roles @user                         # list a user's roles
+.inrole @Role                        # list members with a role
+.whosplaying Game Name               # list members playing a game
+.avatar                              # show your avatar URL
+.avatar @user                        # show another user's avatar
+```
+
+---
+
+## Emoji tools
+
+```
+.showemojis :emoji1: :emoji2:        # show full emoji URLs
+.emojiAdd emojiname :emoji:          # copy an emoji to this server
+.emojiAdd emojiname <url>            # add emoji from URL
+.emojiRemove :emoji:                 # remove a server emoji
+.stickerAdd                          # copy a sticker to this server
+```
+
+---
+
+## Message tools
+
+```
+.say Hello world!                    # have bot post a message
+.say #channel Hello there!           # post in a specific channel
+.snipe                               # quote a recent message (reply or nearby)
+.showembed 1234567890                # display embed JSON for a message
+.savechat 100                        # save last 100 messages to a file (Admin)
+.verboseerror                        # toggle detailed permission error messages
+```
+
+---
+
+## Channel information
+
+```
+.channeltopic                        # display this channel's topic
+.channeltopic #channel               # display another channel's topic
+.checkperms                          # check your permissions in this channel
+.checkperms bot                      # check the bot's permissions
+```
+
+---
+
+## Quick reference
+
+| Command | Description |
+|---|---|
+| `.remind me <time> <message>` | Set a personal reminder |
+| `.remind here <time> <message>` | Set a channel reminder |
+| `.remindlist` | View your reminders |
+| `.qp <keyword>` | Print a quote |
+| `.qadd <keyword> <text>` | Add a quote |
+| `.qdel <id>` | Delete a quote |
+| `.afk [reason]` | Set AFK status |
+| `.alias <name> <command>` | Create a command alias |
+| `.repeat <interval> <message>` | Create a repeating message |
+| `.repeatremove <index>` | Remove a repeater |
+| `.ga start <duration> <prize>` | Start a giveaway |
+| `.ga end <id>` | End a giveaway early |
+| `.convert <amount> <from> <to>` | Convert units |
+| `.ping` | Measure bot latency |

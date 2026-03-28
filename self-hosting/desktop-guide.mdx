@@ -1,0 +1,94 @@
+---
+title: Desktop guide (Upeko)
+description: Install and run WizBot on Windows, Linux, or macOS using the WizBot Updater desktop app.
+---
+
+The WizBot Updater (Upeko) is the easiest way to install, run, and update WizBot on a desktop machine. No terminal experience required.
+
+## Supported operating systems
+
+**Windows**
+- Windows 10 or later (64-bit)
+
+**Linux**
+- Ubuntu: 20.04, 22.04, 24.04
+- Mint: 19, 20, 21
+- Debian: 10, 11, 12
+- RockyLinux: 8, 9
+- AlmaLinux: 8, 9
+- openSUSE Leap: 15.5, 15.6
+- openSUSE Tumbleweed
+- Fedora: 38, 39, 40, 41, 42
+- Arch & Artix
+
+**macOS**
+- macOS 13 (Ventura) or later
+
+## Setup
+
+<Steps>
+  <Step title="Download the WizBot Updater">
+    Download and run the latest release of the [WizBot Updater](https://github.com/Wizkiller96/wizbot-updater/releases/latest).
+  </Step>
+
+  <Step title="Add a new bot">
+    Click the **+** (plus) button to add a new bot instance.
+  </Step>
+
+  <Step title="Install music dependencies (optional)">
+    If you want to use the music module, click **Install** next to **ffmpeg** and **yt-dlp** at the top of the window.
+  </Step>
+
+  <Step title="Open the bot page">
+    Click on the newly created bot entry to open its configuration page.
+  </Step>
+
+  <Step title="Download WizBot">
+    Click **DOWNLOAD** in the lower-right corner and wait for the installation to finish.
+  </Step>
+
+  <Step title="Set credentials">
+    Click **CREDS** (button 1, above the **RUN** button) to open `creds.yml`.
+
+    Paste your **bot token** into the `token` field, then save the file.
+
+    <Tip>
+      Follow the [credentials guide](/self-hosting/credentials) to create a Discord bot application and obtain your token.
+    </Tip>
+
+    - Button **2** opens your bot's data folder.
+    - Button **3** (**RUN**) starts the bot.
+  </Step>
+
+  <Step title="Run WizBot">
+    Click the **RUN** button in the updater, or use the desktop shortcut that was created during installation.
+  </Step>
+</Steps>
+
+## Updating WizBot
+
+<Warning>
+  Make sure WizBot is fully stopped before updating. Run `.die` in a connected Discord server to shut it down. Also ensure the `data` folder and any bot files are not open in another program — the updater cannot replace files that are in use.
+</Warning>
+
+<Steps>
+  <Step title="Open the updater">
+    Launch Upeko if it is not already running.
+  </Step>
+
+  <Step title="Select your bot">
+    Click on your bot entry.
+  </Step>
+
+  <Step title="Check for updates">
+    Click **Check for updates**.
+  </Step>
+
+  <Step title="Apply the update">
+    If an update is available, click **Update** and wait for it to complete.
+  </Step>
+
+  <Step title="Start the bot">
+    Click **RUN** once the update finishes.
+  </Step>
+</Steps>

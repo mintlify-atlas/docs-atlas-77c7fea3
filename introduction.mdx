@@ -1,0 +1,73 @@
+---
+title: "Welcome to WizBot"
+description: "An open source, self-hostable Discord bot with moderation, music, economy, games, XP, and a powerful plugin system."
+---
+
+WizBot is a feature-rich Discord bot built on .NET 8. You can invite the public hosted instance to your server instantly, or self-host your own private instance with full control over configuration and extensions.
+
+<CardGroup cols={2}>
+  <Card title="Desktop Setup" icon="desktop" href="/self-hosting/desktop-guide">
+    The easiest way to run WizBot on Windows, Linux, or macOS using the WizBot Updater app.
+  </Card>
+  <Card title="Docker Setup" icon="docker" href="/self-hosting/docker-guide">
+    Run WizBot in a container with a single command — the recommended path for 24/7 hosting.
+  </Card>
+  <Card title="CLI Setup" icon="terminal" href="/self-hosting/cli-guide">
+    Install and manage WizBot on Linux or macOS using the bash installer script.
+  </Card>
+  <Card title="Build from Source" icon="code" href="/self-hosting/source-guide">
+    Clone the repository and compile WizBot yourself for maximum control.
+  </Card>
+</CardGroup>
+
+## What WizBot can do
+
+<CardGroup cols={2}>
+  <Card title="Administration" icon="shield" href="/features/administration">
+    Moderation tools including mute, ban, prune, auto-roles, server logging, and honeypot protection.
+  </Card>
+  <Card title="Music" icon="music" href="/features/music">
+    Play audio from YouTube and other sources directly in voice channels with playlist support.
+  </Card>
+  <Card title="Economy & Gambling" icon="coins" href="/features/gambling-economy">
+    A full virtual economy with currency, a shop, blackjack, slots, waifus, and animal racing.
+  </Card>
+  <Card title="XP & Leveling" icon="chart-line" href="/features/xp-leveling">
+    Track member activity with an XP system, custom level-up rewards, and clubs.
+  </Card>
+  <Card title="Games" icon="gamepad" href="/features/games">
+    Trivia, hangman, tic-tac-toe, speed typing, acrophobia, fishing, and more.
+  </Card>
+  <Card title="Utility" icon="wrench" href="/features/utility">
+    Reminders, quotes, AFK status, giveaways, repeaters, aliases, and AI chat.
+  </Card>
+</CardGroup>
+
+## Extend WizBot with Medusa
+
+WizBot includes a dynamic plugin system called **Medusa** that lets developers write and load custom modules at runtime — no bot restart required.
+
+<Card title="Medusa Plugin System" icon="puzzle-piece" href="/medusa/overview">
+  Write custom commands and services in C#, load them into a running bot, and update them on the fly.
+</Card>
+
+## Getting started
+
+<Steps>
+  <Step title="Create your Discord bot application">
+    Go to the [Discord Developer Portal](https://discord.com/developers/applications), create a new application, and copy your bot token. See the [credentials guide](/self-hosting/credentials) for step-by-step instructions.
+  </Step>
+  <Step title="Choose your hosting method">
+    Pick the installation method that fits your setup: [Desktop (Upeko)](/self-hosting/desktop-guide) for a GUI experience, [Docker](/self-hosting/docker-guide) for containerized hosting, [CLI](/self-hosting/cli-guide) for Linux/macOS servers, or [from source](/self-hosting/source-guide) for full control.
+  </Step>
+  <Step title="Configure and start">
+    Paste your bot token into `creds.yml`, set the required Discord gateway intents, and start WizBot. Your bot will come online in your server within seconds.
+  </Step>
+  <Step title="Invite to your server">
+    Generate an OAuth2 invite link from the Discord Developer Portal and authorize your bot to join your server.
+  </Step>
+</Steps>
+
+<Note>
+  Need help? Join the [WizBot Discord support server](https://wizbot.cc/discord) where the community and maintainers can assist you.
+</Note>
